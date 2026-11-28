@@ -19,7 +19,6 @@
 
 package splitstree6.algorithms.trees.trees2trees;
 
-import splitstree6.utils.Warnings;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleBooleanProperty;
@@ -43,10 +42,7 @@ import splitstree6.compute.phylofusion.TreeTracing;
 import splitstree6.data.TaxaBlock;
 import splitstree6.data.TreesBlock;
 import splitstree6.splits.GraphUtils;
-import splitstree6.utils.ClusterUtils;
-import splitstree6.utils.MaxCliqueUtilities;
-import splitstree6.utils.PathMultiplicityDistance;
-import splitstree6.utils.TreesUtils;
+import splitstree6.utils.*;
 
 import java.io.IOException;
 import java.util.*;
@@ -109,7 +105,7 @@ public class PhyloFusion extends Trees2Trees {
 
 	@Override
 	public String getCitation() {
-		return "Zhang et al 2024; L. Zhang, B. Cetinkaya and D.H. Huson. PhyloFusion- Fast and easy fusion of rooted phylogenetic trees into a network, PLoS CompBio, 2026.";
+		return "Zhang et al 2026; L. Zhang, B. Cetinkaya and D.H. Huson. PhyloFusion- Fast and easy fusion of rooted phylogenetic trees into a network, PLoS CompBio, 2026.";
 	}
 
 	@Override
