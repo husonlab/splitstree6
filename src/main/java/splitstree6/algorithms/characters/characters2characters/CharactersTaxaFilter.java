@@ -88,6 +88,7 @@ public class CharactersTaxaFilter extends DataTaxaFilter<CharactersBlock, Charac
 
 		workingCharacters.setMissingCharacter(inputCharacters.getMissingCharacter());
 		workingCharacters.setGapCharacter(inputCharacters.getGapCharacter());
+		workingCharacters.setDiploid(inputCharacters.isDiploid());
 		workingCharacters.setHasAmbiguityCodes(inputCharacters.isHasAmbiguityCodes());
 		workingCharacters.setSymbols(inputCharacters.getSymbols());
 		workingCharacters.setCharacterWeights(inputCharacters.getCharacterWeights());

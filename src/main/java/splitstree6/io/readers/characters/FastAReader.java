@@ -63,6 +63,7 @@ public class FastAReader extends CharactersReader {
 		int ntax = 0;
 		int nchar = 0;
 		int counter = 0;
+		var missing = getMissing(); // found out anew for each file, as the reader is used for several
 
 		try (var it = new FileLineIterator(inputFile)) {
 			progressListener.setMaximum(it.getMaximumProgress());
@@ -111,9 +112,9 @@ public class FastAReader extends CharactersReader {
 						tmpLine = line.substring(0, line.length() - 1); // cut the last symbol
 					else
 						tmpLine = line;
-					if (getMissing() == 0 && tmpLine.contains("?"))
-						setMissing('?');
-					var allowedChars = "" + getMissing() + getGap();
+					if (missing == 0 && tmpLine.contains("?"))
+						missing = '?';
+					var allowedChars = "" + missing + getGap();
 					checkIfCharactersValid(tmpLine, counter, allowedChars);
 					var add = tmpLine.replaceAll("\\s+", "");
 					currentSequenceLength += add.length();
@@ -132,11 +133,11 @@ public class FastAReader extends CharactersReader {
 		taxa.addTaxaByNames(taxonNamesFound);
 		characters.setDimension(ntax, nchar);
 		characters.setGapCharacter(getGap());
-		characters.setMissingCharacter(getMissing());
-		readMatrix(matrix, characters);
+		characters.setMissingCharacter(missing);
+		readMatrix(matrix, characters, missing);
 	}
 
-	private void readMatrix(ArrayList<String> matrix, CharactersBlock characters) {
+	private void readMatrix(ArrayList<String> matrix, CharactersBlock characters, char missing) {
 		var stateSet = new TreeSet<Character>();
 		for (int i = 1; i <= characters.getNtax(); i++) {
 			for (int j = 1; j <= characters.getNchar(); j++) {
@@ -148,7 +149,7 @@ public class FastAReader extends CharactersReader {
 			}
 		}
 		var states = StringUtils.toString(stateSet, "");
-		characters.setDataTypeAndSymbolsFromStates(states, getMissing());
+		characters.setDataTypeAndSymbolsFromStates(states, missing);
 	}
 
 	private static String cutLabel(String infoLine) {

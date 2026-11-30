@@ -173,6 +173,30 @@ public class CharactersFilterTest {
 		assertEquals(CharactersType.DNA, child.getDataType());
 	}
 
+	/**
+	 * whatever else the block declares must survive the filter. Whether the data are diploid was once lost
+	 */
+	@Test
+	void taxaFilterKeepsWhatTheBlockDeclares() throws Exception {
+		var parent = characters(CharactersType.Standard, "0123", "01.x", "0113", "1120", "2100");
+		parent.setGapCharacter('.');
+		parent.setMissingCharacter('x');
+		parent.setCharacterWeights(new double[]{1, 5, 1, 3});
+		parent.setCharacterLabels(new String[]{"one", "two", "three", "four"});
+		for (var diploid : new boolean[]{true, false}) {
+			parent.setDiploid(diploid);
+			var child = new CharactersBlock();
+			new CharactersTaxaFilter().filter(new ProgressSilent(), taxa(4), taxa(3), parent, child);
+			assertEquals(CharactersType.Standard, child.getDataType());
+			assertEquals("0123", child.getSymbols());
+			assertEquals('.', child.getGapCharacter());
+			assertEquals('x', child.getMissingCharacter());
+			assertArrayEquals(new double[]{1, 5, 1, 3}, child.getCharacterWeights());
+			assertArrayEquals(new String[]{"one", "two", "three", "four"}, child.getCharacterLabels());
+			assertEquals(diploid, child.isDiploid());
+		}
+	}
+
 	@Test
 	void taxaFilterWithDisabledCharacters() throws Exception {
 		var filter = new CharactersTaxaFilter();

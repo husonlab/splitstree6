@@ -26,6 +26,7 @@ import splitstree6.algorithms.characters.characters2distances.HammingDistance;
 import splitstree6.algorithms.distances.distances2splits.NeighborNet;
 import splitstree6.algorithms.distances.distances2trees.NeighborJoining;
 import splitstree6.algorithms.taxa.taxa2taxa.TaxaFilter;
+import splitstree6.algorithms.trees.trees2trees.BootstrapTree;
 import splitstree6.data.*;
 import splitstree6.data.parts.CharactersType;
 import splitstree6.io.nexus.workflow.WorkflowNexusInput;
@@ -264,6 +265,30 @@ public class WorkflowTest {
 		assertFalse(workflow.isValid());
 		assertEquals(0, treeRuns.get(), "a step was run on the output of a step that failed");
 		assertEquals(0, trees.getDataBlock().getNTrees());
+	}
+
+	/**
+	 * that data are diploid is known in the working data, also after saving and reading back, and so the bootstraps
+	 * refuse them. It was once lost between the input data and the working data
+	 */
+	@Test
+	void diploidDataAreKnownToBeDiploid() throws Exception {
+		for (var diploid : new boolean[]{true, false}) {
+			var p = pipeline(rows(6, 408), new HammingDistance(), new NeighborJoining());
+			((CharactersBlock) p.workflow().getInputDataNode().getDataBlock()).setDiploid(diploid);
+			((TaxaFilter) p.workflow().getInputTaxaFilterNode().getAlgorithm()).setDisabled("t5", true);
+			p.workflow().getInputTaxaFilterNode().restart();
+			for (var workflow : List.of(p.workflow(), read(save(p.workflow(), false)))) {
+				var characters = (CharactersBlock) workflow.getWorkingDataNode().getDataBlock();
+				assertEquals(5, characters.getNtax());
+				assertEquals(diploid, characters.isDiploid());
+				if (diploid) {
+					var message = assertThrows(IOException.class, () -> BootstrapTree.run(new ProgressSilent(), workflow.getWorkingTaxaBlock(),
+							p.trees().getDataBlock().getTree(1), characters, null, false, 10, 42, 0)).getMessage();
+					assertTrue(message.contains("not implemented for diploid data"), message);
+				}
+			}
+		}
 	}
 
 	/**

@@ -129,10 +129,7 @@ public class PhylipReader extends CharactersReader {
 				}
 				if (!sequenceBuffer.isEmpty()) {
 					taxonNames.add(taxonName);
-					var sequence = sequenceBuffer.toString();
-					if (getMissing() == 0 && sequence.contains("?"))
-						setMissing('?');
-					sequences.add(sequence);
+					sequences.add(sequenceBuffer.toString());
 					sequenceBuffer.setLength(0);
 				}
 				if (taxonNames.size() != nTax) {
@@ -141,9 +138,10 @@ public class PhylipReader extends CharactersReader {
 				taxaBlock.addTaxaByNames(taxonNames);
 				characters.setDimension(nTax, nChar);
 
-				var states = computeStates(sequences, getMissing(), getGap());
+				var missing = determineMissing(sequences);
+				var states = computeStates(sequences, missing, getGap());
 				characters.setGapCharacter(getGap());
-				characters.setDataTypeAndSymbolsFromStates(states, getMissing());
+				characters.setDataTypeAndSymbolsFromStates(states, missing);
 
 				for (int i = 0; i < sequences.size(); i++) {
 					var seq = sequences.get(i);
@@ -207,16 +205,14 @@ public class PhylipReader extends CharactersReader {
 				taxaBlock.addTaxaByNames(taxonNames);
 				var sequences = new ArrayList<String>();
 				for (var buf : sequenceBuffers) {
-					var sequence = buf.toString();
-					if (getMissing() == 0 && sequence.contains("?"))
-						setMissing('?');
-					sequences.add(sequence);
+					sequences.add(buf.toString());
 				}
 				characters.setDimension(nTax, nChar);
 
-				var states = computeStates(sequences, getMissing(), getGap());
+				var missing = determineMissing(sequences);
+				var states = computeStates(sequences, missing, getGap());
 				characters.setGapCharacter(getGap());
-				characters.setDataTypeAndSymbolsFromStates(states, getMissing());
+				characters.setDataTypeAndSymbolsFromStates(states, missing);
 
 				for (var i = 0; i < sequences.size(); i++) {
 					var seq = sequences.get(i);
@@ -225,6 +221,15 @@ public class PhylipReader extends CharactersReader {
 				}
 			}
 		}
+	}
+
+	/**
+	 * determines the missing character of a file. The result is not set on the reader, which is used for several files
+	 *
+	 * @return the missing character set on the reader, or otherwise '?', if it occurs, and 0, if not
+	 */
+	private char determineMissing(Collection<String> sequences) {
+		return getMissing() == 0 && sequences.stream().anyMatch(s -> s.contains("?")) ? '?' : getMissing();
 	}
 
 	private static boolean containsSingleRunOfSpaces(String line) {
@@ -256,12 +261,17 @@ public class PhylipReader extends CharactersReader {
 		return tokens.length == 2 && NumberUtils.isInteger(tokens[0]) && NumberUtils.isInteger(tokens[1]);
 	}
 
+	/**
+	 * collects the states that occur in sequences, in lower case, as that is how sequences are stored
+	 *
+	 * @return the states in alphabetical order
+	 */
 	public static String computeStates(Collection<String> sequences, char missing, char gap) {
 		var stateSet = new TreeSet<Character>();
 		for (var seq : sequences) {
 			for (var i = 0; i < seq.length(); i++) {
-				var ch = seq.charAt(i);
-				if (ch != missing && ch != gap) {
+				var ch = Character.toLowerCase(seq.charAt(i));
+				if (ch != Character.toLowerCase(missing) && ch != gap) {
 					stateSet.add(ch);
 				}
 			}
