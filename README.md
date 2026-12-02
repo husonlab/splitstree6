@@ -10,6 +10,7 @@ One main aim of this program is to make it easy to compute both trees and networ
 
 > SplitsTree is also available as an app for iPhone and iPad: see the [SplitsTree App page](https://husonlab.github.io/mobile-apps/splitstree.html) for a description of the app and how to get it.
 
+> The algorithms of SplitsTree are also available in Python and R: see [below](#using-splitstree-from-python-and-r).
 
 ## User manual
 
@@ -25,6 +26,31 @@ A key novel feature of the SplitsTree App is that all data, algorithms and param
 Any workflow can be saved to a file and then applied to other datasets either using SplitsTree App or using an accompanying command-line workflow runner program.
 
 <img width="800" alt="example" src="docs/figs/workflow-tab.png">
+
+## Using SplitsTree from Python and R
+
+The Python package [splitstree](https://pypi.org/project/splitstree/) makes the algorithms of the SplitsTree App
+available in Python. It runs the Java code of the app, and so computes the same results. It also draws trees and
+networks, and produces the methods text with the relevant citations. It needs Python 3.10 and Java 17, or later versions
+of them.
+
+```
+pip install "splitstree[plot]"
+```
+
+```python
+import splitstree as st
+
+splits = st.neighbor_net(st.hamming_distance(st.read("alignment.fasta")))
+splits.plot().figure.savefig("network.pdf")
+print(st.methods(splits))
+```
+
+In R, the package can be used through [reticulate](https://rstudio.github.io/reticulate/). See
+the [user guide](https://husonlab.github.io/splitstree-py/guide.html),
+the [list of algorithms](https://husonlab.github.io/splitstree-py/algorithms.html) and
+the [source code](https://github.com/husonlab/splitstree-py). The version number starts with that of the SplitsTree App
+inside: package 6.11.1.0 contains SplitsTree 6.11.1.
 
 ## History
 Our previous program,  SplitsTree4, was designed for computing phylogenetic trees and networks from distances or aligned sequences. It was written in the early 2000's by Daniel Huson and Dave Bryant and described in [(Huson and Bryant, 2006)](https://academic.oup.com/mbe/article/23/2/254/1118872). While the program is still widely used and cited, it was designed for small datasets and the user interface, implemented using the Java Swing library, now feels minimalistic and dated. Moreover, SplitsTree4 was not designed as an open source program.
