@@ -19,6 +19,7 @@
 
 package splitstree6.io.readers.trees;
 
+import splitstree6.compute.autumn.Tangle;
 import splitstree6.utils.Warnings;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
@@ -221,7 +222,7 @@ public class NewickReader extends TreesReader {
 		final var list = new ArrayList<String>();
 		DAGTraversals.preOrderTraversal(tree.getRoot(), v -> {
 			var label = tree.getLabel(v);
-			if (label != null && (v.isLeaf() || !(ignoreInternalNumericalLabels && NumberUtils.isDouble(label))))
+			if (label != null && (v.isLeaf() || !(ignoreInternalNumericalLabels && NumberUtils.isDouble(label))) && !Tangle.isTangleLabel(label))
 				list.add(label);
 		}, true);
 		return list;

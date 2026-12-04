@@ -48,12 +48,12 @@ public class AutumnAlgorithm extends Trees2Trees {
 	private final BooleanProperty optionOnlyOneNetwork = new SimpleBooleanProperty(this, "optionOnlyOneNetwork", true);
 	private final BooleanProperty optionRerootToMinimize = new SimpleBooleanProperty(this, "optionRerootToMinimize", false);
 	private final BooleanProperty optionTreeChildOnly = new SimpleBooleanProperty(this, "optionTreeChildOnly", false);
-	private final BooleanProperty optionAmbiguityModuleNodes = new SimpleBooleanProperty(this, "optionAmbiguityModuleNodes", false);
+	private final BooleanProperty optionCollapseTangles = new SimpleBooleanProperty(this, "optionCollapseTangles", false);
 
 	@Override
 	public List<String> listOptions() {
 		return List.of(optionFirstTree.getName(), optionSecondTree.getName(), optionOnlyOneNetwork.getName(),
-				optionRerootToMinimize.getName(), optionTreeChildOnly.getName(), optionAmbiguityModuleNodes.getName());
+				optionRerootToMinimize.getName(), optionTreeChildOnly.getName(), optionCollapseTangles.getName());
 	}
 
 	@Override
@@ -68,8 +68,8 @@ public class AutumnAlgorithm extends Trees2Trees {
 			case "optionRerootToMinimize" -> "reroot input trees to minimize hybridization number";
 			case "optionTreeChildOnly" ->
 					"report only tree-child networks (every internal node has a child that is a tree node)";
-			case "optionAmbiguityModuleNodes" ->
-					"experimental: do not resolve a subproblem on three or four taxa whose ambiguity module AM(h|k) is known, show it as one node labeled AM(h|k)";
+			case "optionCollapseTangles" ->
+					"experimental: collapse a subproblem on three or four taxa whose tangle is known from the lookup table into one node labeled (h,k)-tangle, h = hybridization number, k = number of networks";
 			default -> super.getToolTip(optionName);
 		};
 	}
@@ -103,7 +103,7 @@ public class AutumnAlgorithm extends Trees2Trees {
 			secondTree = new PhyloTree(secondTree);
 			RerootByHybridNumber.apply(firstTree, secondTree, progress);
 		}
-		outputData.getTrees().addAll(ComputeHybridizationNetwork.apply(taxaBlock, firstTree, secondTree, progress, hybridNumber, isOptionOnlyOneNetwork(), isOptionTreeChildOnly(), isOptionAmbiguityModuleNodes()));
+		outputData.getTrees().addAll(ComputeHybridizationNetwork.apply(taxaBlock, firstTree, secondTree, progress, hybridNumber, isOptionOnlyOneNetwork(), isOptionTreeChildOnly(), isOptionCollapseTangles()));
 		outputData.setReticulated(hybridNumber.get() > 0);
 
 		for (var network : outputData.getTrees()) {
@@ -147,16 +147,16 @@ public class AutumnAlgorithm extends Trees2Trees {
 		this.optionSecondTree.set(optionSecondTree);
 	}
 
-	public boolean isOptionAmbiguityModuleNodes() {
-		return optionAmbiguityModuleNodes.get();
+	public boolean isOptionCollapseTangles() {
+		return optionCollapseTangles.get();
 	}
 
-	public BooleanProperty optionAmbiguityModuleNodesProperty() {
-		return optionAmbiguityModuleNodes;
+	public BooleanProperty optionCollapseTanglesProperty() {
+		return optionCollapseTangles;
 	}
 
-	public void setOptionAmbiguityModuleNodes(boolean value) {
-		this.optionAmbiguityModuleNodes.set(value);
+	public void setOptionCollapseTangles(boolean value) {
+		this.optionCollapseTangles.set(value);
 	}
 
 	public boolean isOptionRerootToMinimize() {

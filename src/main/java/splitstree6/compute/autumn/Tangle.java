@@ -1,5 +1,5 @@
 /*
- *  AmbiguityModule.java Copyright (C) 2026 Daniel H. Huson
+ *  Tangle.java Copyright (C) 2026 Daniel H. Huson
  *
  *  (Some files contain contributions from other authors, who are then mentioned separately.)
  *
@@ -31,35 +31,35 @@ import java.util.regex.Pattern;
 import java.util.zip.GZIPInputStream;
 
 /**
- * the ambiguity module AM(h|k) of a set of rooted binary trees on three or four taxa:
+ * the (h,k)-tangle of a set of rooted binary trees on three or four taxa:
  * h is the minimum hybridization number and k the number of tree-child networks with h reticulations
  * that display all the trees (Minghui Chen, bachelor thesis, Tübingen 2026).
  * The table am_lookup.tsv.gz was computed by Minghui Chen from L. Zhang's enumeration of all tree-child
  * networks on three and four leaves; it is loaded on first use.
  * Daniel Huson, 12.2026
  */
-public record AmbiguityModule(int h, int k) {
+public record Tangle(int h, int k) {
 	/**
 	 * no tree-child network displays all the trees (on four leaves, h is capped at 3)
 	 */
-	public static final AmbiguityModule NO_NETWORK = new AmbiguityModule(-1, 0);
+	public static final Tangle NO_NETWORK = new Tangle(-1, 0);
 
-	public static final AmbiguityModule UNIQUE_TREE = new AmbiguityModule(0, 1);
+	public static final Tangle UNIQUE_TREE = new Tangle(0, 1);
 
 	private static final String SEPARATOR = " || ";
 	private static final String[] LABELS = {"a", "b", "c", "d"};
 
-	private static Map<String, AmbiguityModule> table;
+	private static Map<String, Tangle> table;
 
 	/**
 	 * the lookup table, loaded on first use
 	 *
 	 * @return canonical key to module
 	 */
-	public static synchronized Map<String, AmbiguityModule> getTable() {
+	public static synchronized Map<String, Tangle> getTable() {
 		if (table == null) {
-			var map = new HashMap<String, AmbiguityModule>(1 << 16);
-			try (var ins = AmbiguityModule.class.getResourceAsStream("am_lookup.tsv.gz")) {
+			var map = new HashMap<String, Tangle>(1 << 16);
+			try (var ins = Tangle.class.getResourceAsStream("am_lookup.tsv.gz")) {
 				if (ins == null)
 					throw new IOException("Resource not found: am_lookup.tsv.gz");
 				try (var reader = new BufferedReader(new InputStreamReader(new GZIPInputStream(ins), StandardCharsets.UTF_8))) {
@@ -69,7 +69,7 @@ public record AmbiguityModule(int h, int k) {
 							continue;
 						var t2 = line.lastIndexOf('\t');
 						var t1 = line.lastIndexOf('\t', t2 - 1);
-						map.put(line.substring(0, t1), new AmbiguityModule(Integer.parseInt(line.substring(t1 + 1, t2)), Integer.parseInt(line.substring(t2 + 1))));
+						map.put(line.substring(0, t1), new Tangle(Integer.parseInt(line.substring(t1 + 1, t2)), Integer.parseInt(line.substring(t2 + 1))));
 					}
 				}
 			} catch (IOException ex) {
@@ -86,7 +86,7 @@ public record AmbiguityModule(int h, int k) {
 	 * @param canonicalTrees canonical Newick strings, see canonical()
 	 * @return the module, or null, if the set is not in the table (e.g. a tree is not binary)
 	 */
-	public static AmbiguityModule lookup(Collection<String> canonicalTrees) {
+	public static Tangle lookup(Collection<String> canonicalTrees) {
 		var distinct = new TreeSet<>(canonicalTrees);
 		if (distinct.size() == 1)
 			return UNIQUE_TREE;
@@ -137,7 +137,7 @@ public record AmbiguityModule(int h, int k) {
 	 *
 	 * @return the module, or null, if not applicable or not in the table
 	 */
-	public static AmbiguityModule compute(Root root1, Root root2) {
+	public static Tangle compute(Root root1, Root root2) {
 		var key = key(root1, root2);
 		if (key == null)
 			return null;
@@ -199,36 +199,69 @@ public record AmbiguityModule(int h, int k) {
 	}
 
 	/**
-	 * does this node carry an ambiguity-module label AM(h|k), as placed by the Autumn algorithm with the ambiguity-module-nodes option?
+	 * the label of a tangle node that stands for this module in a network: (h,k)-tangle
 	 */
-	public static boolean isModuleNode(PhyloTree tree, Node v) {
-		return tree.getNumberOfTaxa(v) == 0 && tree.getLabel(v) != null && tree.getLabel(v).startsWith("AM(");
+	public String tangleLabel() {
+		return "(" + h + "," + k + ")" + TANGLE_SUFFIX;
+	}
+
+	public static final String TANGLE_SUFFIX = "-tangle";
+
+	private static final Pattern TANGLE_LABEL = Pattern.compile("\\((\\d+),(\\d+)\\)" + TANGLE_SUFFIX);
+
+	/**
+	 * does this node carry a tangle label (h,k)-tangle, as placed by the Autumn algorithm with the collapse-tangles option?
+	 */
+	public static boolean isTangleNode(PhyloTree tree, Node v) {
+		return tree.getNumberOfTaxa(v) == 0 && isTangleLabel(tree.getLabel(v));
 	}
 
 	/**
-	 * the hybridization number h carried by an ambiguity-module label AM(h|k), or 0 if the label is not one
+	 * is this a tangle label (h,k)-tangle? Such a label is never a taxon name
+	 */
+	public static boolean isTangleLabel(String label) {
+		return label != null && TANGLE_LABEL.matcher(label).matches();
+	}
+
+	/**
+	 * the hybridization number h carried by a tangle label (h,k)-tangle, or 0 if the label is not one
 	 */
 	public static int parseH(String label) {
-		if (label == null || !label.startsWith("AM("))
+		if (label == null)
 			return 0;
-		var matcher = AM_LABEL.matcher(label);
+		var matcher = TANGLE_LABEL.matcher(label);
 		return (matcher.matches() ? Integer.parseInt(matcher.group(1)) : 0);
 	}
 
-	private static final Pattern AM_LABEL = Pattern.compile("AM\\((\\d+)\\|\\d+\\).*");
-
 	/**
-	 * the hybridization number of a network: the number of reticulate edges beyond the first at each node, plus the
-	 * hybridization numbers of all ambiguity-module nodes
+	 * the number of networks k carried by a tangle label (h,k)-tangle, or 0 if the label is not one
 	 */
-	public static int hybridizationNumber(PhyloTree tree) {
-		return tree.nodeStream().mapToInt(v -> Math.max(0, v.getInDegree() - 1) + (isModuleNode(tree, v) ? parseH(tree.getLabel(v)) : 0)).sum();
+	public static int parseK(String label) {
+		if (label == null)
+			return 0;
+		var matcher = TANGLE_LABEL.matcher(label);
+		return (matcher.matches() ? Integer.parseInt(matcher.group(2)) : 0);
 	}
 
 	/**
-	 * does the network contain any ambiguity-module nodes?
+	 * the text shown for a tangle label: (h,k), without the suffix
 	 */
-	public static boolean hasModuleNodes(PhyloTree tree) {
-		return tree.nodeStream().anyMatch(v -> isModuleNode(tree, v));
+	public static String tangleDisplayText(String label) {
+		return (label != null && label.endsWith(TANGLE_SUFFIX) ? label.substring(0, label.length() - TANGLE_SUFFIX.length()) : label);
+	}
+
+	/**
+	 * the hybridization number of a network: the number of reticulate edges beyond the first at each node, plus the
+	 * hybridization numbers of all tangle nodes
+	 */
+	public static int hybridizationNumber(PhyloTree tree) {
+		return tree.nodeStream().mapToInt(v -> Math.max(0, v.getInDegree() - 1) + (isTangleNode(tree, v) ? parseH(tree.getLabel(v)) : 0)).sum();
+	}
+
+	/**
+	 * does the network contain any tangle nodes?
+	 */
+	public static boolean hasTangleNodes(PhyloTree tree) {
+		return tree.nodeStream().anyMatch(v -> isTangleNode(tree, v));
 	}
 }

@@ -24,7 +24,9 @@ import javafx.geometry.Point2D;
 import javafx.scene.Group;
 import javafx.scene.shape.Circle;
 import javafx.scene.shape.Polygon;
-import javafx.scene.shape.Shape;
+import javafx.scene.text.Font;
+import javafx.scene.text.Text;
+import javafx.geometry.VPos;
 import jloda.fx.control.RichTextLabel;
 import jloda.fx.util.Icebergs;
 import jloda.fx.util.DraggableUtils;
@@ -40,7 +42,7 @@ import jloda.phylogeny.dolayout.NetworkDisplacementOptimization;
 import jloda.phylogeny.layout.Averaging;
 import jloda.phylogeny.layout.LayoutRootedPhylogeny;
 import jloda.util.IteratorUtils;
-import splitstree6.compute.autumn.AmbiguityModule;
+import splitstree6.compute.autumn.Tangle;
 
 import java.util.*;
 import java.util.function.Consumer;
@@ -159,10 +161,13 @@ public class ComputeTreeLayout {
 
 		nodeShapeMap.clear();
 		for (var v : tree.nodes()) {
-			var shape = (AmbiguityModule.isModuleNode(tree, v) ? createAmbiguityModuleShape(v, nodePointMap, diagram) : new Circle(tree.isLsaLeaf(v) || tree.getRoot() == v ? 1 : 0.5));
-			var label = LayoutUtils.getLabel(taxonLabelMap, tree, v);
+			var isTangle = Tangle.isTangleNode(tree, v);
+			var shape = (isTangle ? createTangleShape(v, nodePointMap, diagram) : new Circle(tree.isLsaLeaf(v) || tree.getRoot() == v ? 1 : 0.5));
+			var label = (isTangle ? null : LayoutUtils.getLabel(taxonLabelMap, tree, v)); // a tangle shows its h inside the triangle, no text label
 
 			var nodeShape = new LabeledNodeShape(label, shape);
+			if (isTangle)
+				decorateTangleShape(nodeShape, (Polygon) shape, Tangle.parseH(tree.getLabel(v)) + "," + Tangle.parseK(tree.getLabel(v)));
 			// a taxon whose mark is meant as its node (node="true" in the mark) is drawn as that mark
 			LabeledNodeShape.useNodeMark(nodeShape, label, () -> new Circle(tree.isLsaLeaf(v) || tree.getRoot() == v ? 1 : 0.5), Icebergs.enabled());
 			nodeGroup.getChildren().add(nodeShape);
@@ -218,10 +223,10 @@ public class ComputeTreeLayout {
 	}
 
 	/**
-	 * an ambiguity-module node is drawn as a triangle with its apex toward the parent and its base toward the children
+	 * a tangle node is drawn as a triangle with its apex toward the parent and its base toward the children
 	 */
-	private static Shape createAmbiguityModuleShape(Node v, NodeArray<Point2D> nodePointMap, TreeDiagramType diagram) {
-		var size = 6.0;
+	private static Polygon createTangleShape(Node v, NodeArray<Point2D> nodePointMap, TreeDiagramType diagram) {
+		var size = TANGLE_SIZE;
 		var point = nodePointMap.get(v);
 		var toward = new Point2D(-1, 0); // rectangular and triangular layouts: the parent lies to the left
 		if (diagram.isRadialOrCircular() && point != null) {
@@ -237,6 +242,29 @@ public class ComputeTreeLayout {
 		var dy = toward.getY();
 		// apex at distance size toward the parent, base at distance size toward the children, base width 2*size
 		return new Polygon(size * dx, size * dy, -size * dx - size * dy, -size * dy + size * dx, -size * dx + size * dy, -size * dy - size * dx);
+	}
+
+	private static final double TANGLE_SIZE = 11.0;
+
+	/**
+	 * a tangle triangle is hollow, to tell it from a collapsed subtree, and shows its h,k inside
+	 */
+	private static void decorateTangleShape(LabeledNodeShape nodeShape, Polygon triangle, String hk) {
+		triangle.getStyleClass().setAll("graph-node-hollow");
+		var text = new Text(hk);
+		text.setFont(Font.font(0.7 * TANGLE_SIZE));
+		text.setTextOrigin(VPos.CENTER);
+		text.fillProperty().bind(triangle.strokeProperty());
+		text.setMouseTransparent(true);
+		// the centroid of the triangle lies a third of the way from the node point toward the base
+		var points = triangle.getPoints();
+		var apexX = points.get(0);
+		var apexY = points.get(1);
+		var centroidX = -apexX / 3;
+		var centroidY = -apexY / 3;
+		text.setX(centroidX - text.getLayoutBounds().getWidth() / 2);
+		text.setY(centroidY);
+		nodeShape.getChildren().add(text);
 	}
 
 	public record Result(Group labelConnectors, Group edges, Group nodes, Group otherLabels, Group taxonLabels,

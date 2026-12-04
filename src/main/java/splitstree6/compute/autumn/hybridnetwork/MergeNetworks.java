@@ -78,7 +78,7 @@ public class MergeNetworks {
 		var result = new LinkedList<Root>();
 
 		if (oneResultOnly && list1.size() > 1) {
-			// all networks have the same hybridization number, but one that shows a site as an ambiguity-module node
+			// all networks have the same hybridization number, but one that shows a site as a tangle node
 			// has fewer explicit reticulations than one that shows it as a reticulation; prefer the former
 			Root best = null;
 			for (var root1 : list1) {
@@ -136,10 +136,10 @@ public class MergeNetworks {
 		}
 		if (!rootTar.getTaxa().equals(root2.getTaxa()))
 			throw new IOException("Merge: Nodes must have equal taxon sets: " + rootTar.getTaxa() + " vs " + root2.getTaxa());
-		// a placeholder leaf whose parent is an ambiguity-module node must stay a node: the module node's children are the
+		// a placeholder leaf whose parent is a tangle node must stay a node: the tangle node's children are the
 		// units of its subproblem, and a placeholder that stands for several sibling subtrees must not add them all to it
-		var keepUnitOfModule = (rootTar.getInDegree() == 1 && root2.getOutDegree() > 1 && ((Root) rootTar.getFirstInEdge().getSource()).getLabel() != null);
-		if (rootTar.getInDegree() != 1 || keepUnitOfModule) { // rootTar is reticulation node or root, attach to it
+		var keepUnitOfTangle = (rootTar.getInDegree() == 1 && root2.getOutDegree() > 1 && ((Root) rootTar.getFirstInEdge().getSource()).getLabel() != null);
+		if (rootTar.getInDegree() != 1 || keepUnitOfTangle) { // rootTar is reticulation node or root, attach to it
 			copySubNetwork(root2, rootTar);
 		} else {  // Remove rootTar and map root2 to the node above rootTar
 			var tmp = (Root) rootTar.getFirstInEdge().getSource();

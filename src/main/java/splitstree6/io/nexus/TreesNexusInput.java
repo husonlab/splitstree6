@@ -25,6 +25,7 @@ import jloda.phylo.PhyloTree;
 import jloda.util.IOExceptionWithLineNumber;
 import jloda.util.NumberUtils;
 import jloda.util.parse.NexusStreamParser;
+import splitstree6.compute.autumn.Tangle;
 import splitstree6.data.TaxaBlock;
 import splitstree6.data.TreesBlock;
 
@@ -183,7 +184,12 @@ public class TreesNexusInput extends NexusIOBase implements INexusInput<TreesBlo
 				try {
 					final var tokensToCome = np.getTokensRespectCase(null, ";");
 					for (var s : tokensToCome) {
-						buf.append(s);
+						// the tokenizer has stripped the quotes from a quoted label; a token that contains Newick
+						// punctuation or white space can only have come from one, so put the quotes back
+						if (s.length() > 1 && s.chars().anyMatch(c -> "(),;:[]{}=".indexOf(c) != -1 || Character.isWhitespace(c)))
+							buf.append("'").append(s).append("'");
+						else
+							buf.append(s);
 					}
 				} finally {
 					np.setSquareBracketsSurroundComments(squareBracketsComments);
@@ -218,6 +224,8 @@ public class TreesNexusInput extends NexusIOBase implements INexusInput<TreesBlo
 						else
 							continue;
 					}
+					if (Tangle.isTangleLabel(label)) // a collapsed tangle of the Autumn algorithm, not a taxon
+						continue;
 					if (!knownTaxonNames.contains(label)) {
 						if (haveSetKnownTaxonNames) {
 							System.err.println("Tree '" + name + "' contains unknown taxon: " + label);
