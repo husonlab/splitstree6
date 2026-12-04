@@ -23,6 +23,8 @@ import javafx.beans.property.StringProperty;
 import javafx.geometry.Point2D;
 import javafx.scene.Group;
 import javafx.scene.shape.Circle;
+import javafx.scene.shape.Polygon;
+import javafx.scene.shape.Shape;
 import jloda.fx.control.RichTextLabel;
 import jloda.fx.util.Icebergs;
 import jloda.fx.util.DraggableUtils;
@@ -38,6 +40,7 @@ import jloda.phylogeny.dolayout.NetworkDisplacementOptimization;
 import jloda.phylogeny.layout.Averaging;
 import jloda.phylogeny.layout.LayoutRootedPhylogeny;
 import jloda.util.IteratorUtils;
+import splitstree6.compute.autumn.AmbiguityModule;
 
 import java.util.*;
 import java.util.function.Consumer;
@@ -156,7 +159,7 @@ public class ComputeTreeLayout {
 
 		nodeShapeMap.clear();
 		for (var v : tree.nodes()) {
-			var shape = new Circle(tree.isLsaLeaf(v) || tree.getRoot() == v ? 1 : 0.5);
+			var shape = (AmbiguityModule.isModuleNode(tree, v) ? createAmbiguityModuleShape(v, nodePointMap, diagram) : new Circle(tree.isLsaLeaf(v) || tree.getRoot() == v ? 1 : 0.5));
 			var label = LayoutUtils.getLabel(taxonLabelMap, tree, v);
 
 			var nodeShape = new LabeledNodeShape(label, shape);
@@ -212,6 +215,28 @@ public class ComputeTreeLayout {
 			default -> LayoutLabelsRectangular.apply(tree, nodeShapeMap, labelGap, labelConnectorGroup);
 		}
 		return new Result(labelConnectorGroup, edgeGroup, nodeGroup, otherLabelsGroup, taxonLabelsGroup, layoutLabelsRadialPhylogram, unitLengthX);
+	}
+
+	/**
+	 * an ambiguity-module node is drawn as a triangle with its apex toward the parent and its base toward the children
+	 */
+	private static Shape createAmbiguityModuleShape(Node v, NodeArray<Point2D> nodePointMap, TreeDiagramType diagram) {
+		var size = 6.0;
+		var point = nodePointMap.get(v);
+		var toward = new Point2D(-1, 0); // rectangular and triangular layouts: the parent lies to the left
+		if (diagram.isRadialOrCircular() && point != null) {
+			if (diagram == TreeDiagramType.RadialPhylogram || diagram == TreeDiagramType.RadialCladogram) {
+				var parent = (v.getInDegree() > 0 ? nodePointMap.get(v.getFirstInEdge().getSource()) : null);
+				if (parent != null)
+					toward = parent.subtract(point);
+			} else
+				toward = point.multiply(-1); // circular: the root is at the center
+			toward = (toward.magnitude() > 0.000001 ? toward.normalize() : new Point2D(-1, 0));
+		}
+		var dx = toward.getX();
+		var dy = toward.getY();
+		// apex at distance size toward the parent, base at distance size toward the children, base width 2*size
+		return new Polygon(size * dx, size * dy, -size * dx - size * dy, -size * dy + size * dx, -size * dx + size * dy, -size * dy - size * dx);
 	}
 
 	public record Result(Group labelConnectors, Group edges, Group nodes, Group otherLabels, Group taxonLabels,

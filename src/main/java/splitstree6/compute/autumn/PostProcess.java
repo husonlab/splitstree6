@@ -96,6 +96,9 @@ public class PostProcess {
 				}
 			}
 		}
+		if (vSrc.getLabel() != null && tree.getLabel(vTar) == null) {
+			tree.setLabel(vTar, vSrc.getLabel());
+		}
 		if (showTaxonIds) {
 			var buf = new StringBuilder();
 			var all = new BitSet();

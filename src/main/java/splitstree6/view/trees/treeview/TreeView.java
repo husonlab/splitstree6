@@ -39,6 +39,7 @@ import jloda.fx.util.*;
 import jloda.graph.Edge;
 import jloda.phylo.PhyloTree;
 import jloda.phylogeny.layout.Averaging;
+import splitstree6.compute.autumn.AmbiguityModule;
 import splitstree6.layout.tree.LabeledEdgeShape;
 import splitstree6.layout.tree.LabeledNodeShape;
 import splitstree6.layout.tree.PaneLabel;
@@ -195,9 +196,9 @@ public class TreeView implements IView {
 			if (getTree() != null) {
 				var tree = getTree();
 				text += " v: %,d e: %,d".formatted(tree.getNumberOfNodes(), tree.getNumberOfEdges());
-				if (tree.isReticulated()) {
-					var hybridNumber = tree.nodeStream().filter(v -> v.getInDegree() >= 2).mapToInt(v -> v.getInDegree() - 1).sum();
-					text += " h: %,d".formatted(hybridNumber);
+				if (tree.isReticulated() || AmbiguityModule.hasModuleNodes(tree)) {
+					// ambiguity-module nodes AM(h|k) stand for h reticulations that are not drawn
+					text += " h: %,d".formatted(AmbiguityModule.hybridizationNumber(tree));
 				}
 				if (getTrees().size() > 1) {
 					text += " (%,d of %,d)".formatted(getOptionTree(), getTrees().size());

@@ -20,6 +20,7 @@ package splitstree6.compute.autumn.hybridnetwork;
 
 
 import splitstree6.utils.Warnings;
+import jloda.graph.Graph;
 import jloda.phylo.PhyloTree;
 import jloda.util.*;
 import jloda.util.progress.ProgressListener;
@@ -31,6 +32,7 @@ import splitstree6.utils.ProgressMover;
 
 import java.io.IOException;
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * computes minimal hybridization networks for two multifurcating trees
@@ -39,6 +41,7 @@ import java.util.*;
 public class ComputeHybridizationNetwork {
 	private final static int LARGE = 10000;
 	public static final boolean checking = false;
+	public static boolean REPORT_AM = false; // report the ambiguity module AM(h|k) of every subproblem on three or four taxa
 	public boolean verbose = false;
 
 	private int numberOfLookups = 0;
@@ -46,9 +49,15 @@ public class ComputeHybridizationNetwork {
 	private final LRUMap<String, Pair<Integer, Collection<Root>>> lookupTable = new LRUMap<>(1000000);
 
 	private ProgressListener progress;
+	private TaxaBlock allTaxa; // the taxa as relabeled by PreProcess, for REPORT_AM
 
 	// when set, non-tree-child networks are filtered out at each recursive step (see filterTreeChild / isTreeChild)
 	private boolean treeChildOnly = false;
+
+	// experimental: when set, a subproblem on three or four taxa whose ambiguity module AM(h|k), k>1, is known
+	// (see AmbiguityModule) is not solved; instead one network is returned in which all its taxa hang below a
+	// single node labeled with the module
+	private boolean ambiguityModuleNodes = false;
 
 	/**
 	 * computes the hybrid number for two multifurcating trees
@@ -60,10 +69,15 @@ public class ComputeHybridizationNetwork {
 	}
 
 	public static PhyloTree[] apply(TaxaBlock taxaBlock, PhyloTree tree1, PhyloTree tree2, ProgressListener progress, Single<Integer> hybridizationNumber, boolean oneResultOnly, boolean treeChildOnly) throws IOException {
+		return apply(taxaBlock, tree1, tree2, progress, hybridizationNumber, oneResultOnly, treeChildOnly, false);
+	}
+
+	public static PhyloTree[] apply(TaxaBlock taxaBlock, PhyloTree tree1, PhyloTree tree2, ProgressListener progress, Single<Integer> hybridizationNumber, boolean oneResultOnly, boolean treeChildOnly, boolean ambiguityModuleNodes) throws IOException {
 		var upperBound = ComputeHybridNumber.apply(tree1, tree2, progress);
 
 		var computeHybridizationNetwork = new ComputeHybridizationNetwork();
 		computeHybridizationNetwork.treeChildOnly = treeChildOnly;
+		computeHybridizationNetwork.ambiguityModuleNodes = ambiguityModuleNodes;
 		var networks = computeHybridizationNetwork.run(tree1, tree2, upperBound, hybridizationNumber, progress, oneResultOnly);
 
 		var label2taxonId = new HashMap<String, Integer>();
@@ -77,13 +91,13 @@ public class ComputeHybridizationNetwork {
 			var seen = new HashSet<String>();
 			for (var v : tree.nodes()) {
 				var label = tree.getLabel(v);
-				if (label != null) {
+				if (label != null && v.getOutDegree() == 0) {
 					if (seen.contains(label))
 						Warnings.show("Tree " + tree.getName() + ": Multiple occurrence of leaf label: " + label);
 					else
 						seen.add(label);
 					var id = label2taxonId.get(label);
-					if (id == -1)
+					if (id == null)
 						System.err.println("Label not found: " + label);
 					else
 						tree.addTaxon(v, id);
@@ -102,7 +116,7 @@ public class ComputeHybridizationNetwork {
 		this.progress = progress;
 		var startTime = System.currentTimeMillis();
 		verbose = ProgramProperties.get("verbose-HL", false);
-		var allTaxa = new TaxaBlock();
+		allTaxa = new TaxaBlock();
 		var roots = PreProcess.apply(tree1, tree2, allTaxa);
 		var root1 = roots.getFirst();
 		var root2 = roots.getSecond();
@@ -198,6 +212,16 @@ public class ComputeHybridizationNetwork {
 			}
 		}
 
+		if (ambiguityModuleNodes && result.size() > 1) {
+			// a network that shows a site as one explicit reticulation is subsumed by one that shows it as a module node,
+			// so keep only the networks with the fewest explicit reticulations
+			var minReticulations = result.stream().mapToInt(ComputeHybridizationNetwork::countReticulations).min().orElse(0);
+			var before = result.size();
+			result.removeIf(root -> countReticulations(root) > minReticulations);
+			if (result.size() < before)
+				System.err.println("Networks subsumed by ambiguity-module nodes removed: " + (before - result.size()));
+		}
+
 		// final safety net: the top-level networks are assembled here (not via cacheComputeRec), and killed taxa
 		// have just been reattached, so re-apply the tree-child filter to the complete networks
 		filterTreeChild(result);
@@ -281,6 +305,35 @@ public class ComputeHybridizationNetwork {
 			root2.checkTree();
 			if (!root2.getTaxa().equals(root1.getTaxa()))
 				throw new RuntimeException("Unequal taxon sets: X=" + StringUtils.toString(root1.getTaxa()) + " vs " + StringUtils.toString(root2.getTaxa()));
+		}
+
+		if (REPORT_AM || ambiguityModuleNodes) {
+			var n = root1.getTaxa().cardinality();
+			if ((n == 3 || n == 4) && root2.getTaxa().cardinality() == n) {
+				var leaf2label = AmbiguityModule.labelLeaves(root1, root2);
+				var key = (leaf2label != null ? AmbiguityModule.key(root1, root2) : null);
+				var module = (key != null ? AmbiguityModule.lookup(List.of(key.split(" \\|\\| "))) : null);
+				if (ambiguityModuleNodes && module != null && module.h() >= 1 && module.k() > 1) {
+					var network = createAmbiguityModuleNetwork(root1, root2, module);
+					if (verbose || REPORT_AM)
+						System.err.println(depth + "AM node " + module + " replaces subproblem: " + key + " -> " + network.toStringNetworkFull() + "\n" + depth + "  tree1: " + root1.toStringNetworkFull() + "\n" + depth + "  tree2: " + root2.toStringNetworkFull());
+					totalResults.add(network);
+					return module.h();
+				}
+				if (REPORT_AM) {
+				var buf = new StringBuilder();
+				buf.append(depth).append("AM on ").append(n).append(" taxa: ");
+				buf.append(key != null ? key : root1.toStringTreeSparse() + " || " + root2.toStringTreeSparse());
+				buf.append(" -> ").append(module != null ? module : (key != null && AmbiguityModule.hasMultifurcation(key) ? "multifurcating, not in table" : "not in table"));
+				if (leaf2label != null) {
+					for (var entry : leaf2label.entrySet()) {
+						buf.append(" ").append(entry.getValue()).append("=");
+						buf.append(entry.getKey().stream().mapToObj(t -> allTaxa != null && t <= allTaxa.getNtax() ? allTaxa.getLabel(t) : String.valueOf(t)).collect(Collectors.joining(",", "{", "}")));
+					}
+				}
+				System.err.println(buf);
+				}
+			}
 		}
 
 		if (!isReduced) {
@@ -469,6 +522,129 @@ public class ComputeHybridizationNetwork {
 			}
 		}
 		return hBest;
+	}
+
+	/**
+	 * the network that stands in for a subproblem whose ambiguity module is known: the alive leaves of the
+	 * subproblem are grouped by the clusters that both input trees share (a cherry common to both trees is one unit
+	 * of the module, even if ghost leaves inside it prevented its reduction), and the node at which the trees
+	 * disagree is labeled with the module. Taxa removed above this level are carried along
+	 * as in any result network: every ghost subtree (a subtree without alive taxa, keeping its removed taxa and
+	 * the tree id on the in-edge of each ghost leaf) of either input tree is attached below a parent node placed
+	 * above the module node, so that AddHybridNode can re-attach the removed taxa there, with both parents at
+	 * that parent node. The module node itself keeps exactly the units of the subproblem as its children.
+	 * The module node always sits below a separate root node: when a result is merged into a parent network, the
+	 * children of its root are attached to an existing node, and the root itself (with its label) is dropped.
+	 *
+	 * @return network
+	 */
+	private Root createAmbiguityModuleNetwork(Root root1, Root root2, AmbiguityModule module) {
+		var removedTaxa = (BitSet) root1.getRemovedTaxa().clone();
+		removedTaxa.or(root2.getRemovedTaxa());
+
+		var result = new Root(new Graph());
+		result.setTaxa(root1.getTaxa());
+		result.setRemovedTaxa(removedTaxa);
+
+		var moduleNode = result.newNode();
+		moduleNode.setTaxa(root1.getTaxa());
+
+		Root top; // the node that carries the ghost subtrees: a parent above the module node, if there are any
+		if (hasGhostSubtrees(root1) || hasGhostSubtrees(root2)) {
+			top = result.newNode();
+			top.setTaxa(root1.getTaxa());
+			top.setRemovedTaxa(removedTaxa); // the removed taxa sit below this node, not below the module node
+			top.newEdge(top, moduleNode);
+			attachGhostSubtrees(root1, top);
+			attachGhostSubtrees(root2, top);
+		} else
+			top = moduleNode;
+		var f = result.newEdge(result, top);
+		if (root1.getOutDegree() == 1)
+			f.setInfo(root1.getFirstOutEdge().getInfo());
+
+		// the clusters shared by both trees, largest first, so that each cluster can be attached to the smallest
+		// shared cluster that contains it, or else to the module node
+		var sharedClusters = new ArrayList<>(collectAliveClusters(root1));
+		sharedClusters.retainAll(collectAliveClusters(root2));
+		sharedClusters.remove(root1.getTaxa());
+		sharedClusters.sort(Comparator.comparingInt((BitSet c) -> c.cardinality()).reversed());
+		var cluster2node = new HashMap<BitSet, Root>();
+		for (var cluster : sharedClusters) {
+			var w = moduleNode.newNode();
+			w.setTaxa(cluster);
+			cluster2node.put(cluster, w);
+		}
+		var clusters = new LinkedHashSet<>(sharedClusters); // the alive leaves are shared clusters, too, but make sure
+		for (var leaf : getAllAliveLeaves(root1))
+			clusters.add(leaf.getTaxa());
+		for (var cluster : clusters) {
+			var parent = moduleNode;
+			for (var other : sharedClusters) { // sorted by decreasing size, the last one that contains cluster is the smallest
+				if (other != cluster && other.cardinality() > cluster.cardinality() && BitSetUtils.contains(other, cluster))
+					parent = cluster2node.get(other);
+			}
+			var w = cluster2node.get(cluster);
+			if (w == null) {
+				w = moduleNode.newNode();
+				w.setTaxa(cluster);
+			}
+			parent.newEdge(parent, w);
+		}
+		// the module label goes on the node where the two trees disagree: the one shared cluster whose units they
+		// group differently, which has at least three children; the nodes above it are shared structure
+		var conflictNode = moduleNode;
+		for (var w : cluster2node.values()) {
+			if (w.getOutDegree() > conflictNode.getOutDegree())
+				conflictNode = w;
+		}
+		conflictNode.setLabel(module.toString());
+		return result;
+	}
+
+	/**
+	 * the clusters of alive taxa below all nodes of the tree, including the leaves and the root
+	 */
+	private static Set<BitSet> collectAliveClusters(Root root) {
+		var clusters = new HashSet<BitSet>();
+		for (var v : root.getAllNodesBelow()) {
+			if (((Root) v).getTaxa().cardinality() > 0)
+				clusters.add(((Root) v).getTaxa());
+		}
+		return clusters;
+	}
+
+	/**
+	 * does the tree below v contain a subtree without alive taxa?
+	 */
+	private static boolean hasGhostSubtrees(Root v) {
+		for (var e : v.outEdges()) {
+			var w = (Root) e.getTarget();
+			if (w.getTaxa().isEmpty() || (w.getOutDegree() > 0 && hasGhostSubtrees(w)))
+				return true;
+		}
+		return false;
+	}
+
+	/**
+	 * copies every maximal subtree without alive taxa below v as a child of the target node
+	 */
+	private static void attachGhostSubtrees(Root v, Root target) {
+		for (var e : v.outEdges()) {
+			var w = (Root) e.getTarget();
+			if (w.getTaxa().isEmpty()) {
+				var f = target.newEdge(target, target.addNetwork(w));
+				f.setInfo(e.getInfo());
+			} else if (w.getOutDegree() > 0)
+				attachGhostSubtrees(w, target);
+		}
+	}
+
+	/**
+	 * the number of reticulation nodes in a network
+	 */
+	static int countReticulations(Root root) {
+		return (int) root.getAllNodesBelow().stream().filter(v -> v.getInDegree() > 1).count();
 	}
 
 	/**

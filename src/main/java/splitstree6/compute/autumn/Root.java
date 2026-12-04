@@ -37,6 +37,7 @@ import java.util.*;
 public class Root extends Node {
 	final private BitSet taxa = new BitSet();
 	final private BitSet removedTaxa = new BitSet();
+	private String label; // optional node label, e.g. an ambiguity module, carried into the output network
 
 	/**
 	 * constructor a new root inside an existing graph
@@ -109,6 +110,14 @@ public class Root extends Node {
 		return taxa;
 	}
 
+
+	public String getLabel() {
+		return label;
+	}
+
+	public void setLabel(String label) {
+		this.label = label;
+	}
 
 	/**
 	 * sets the removed taxa associated with this node
@@ -634,6 +643,7 @@ public class Root extends Node {
 		var root2 = new Root(new Graph());
 		root2.setTaxa(getTaxa());
 		root2.setRemovedTaxa(getRemovedTaxa());
+		root2.setLabel(getLabel());
 		var old2new = new HashMap<Root, Root>();
 		old2new.put(this, root2);
 
@@ -652,6 +662,7 @@ public class Root extends Node {
 				w2 = v2.newNode();
 				w2.setTaxa(w1.getTaxa());
 				w2.setRemovedTaxa(w1.getRemovedTaxa());
+				w2.setLabel(w1.getLabel());
 				old2new.put(w1, w2);
 				copySubNetworkRec(w1, w2, old2new);
 			}
@@ -668,6 +679,8 @@ public class Root extends Node {
 	public Root addNetwork(Root root1) {
 		var root2 = newNode();
 		root2.setTaxa(root1.getTaxa());
+		root2.setRemovedTaxa(root1.getRemovedTaxa());
+		root2.setLabel(root1.getLabel());
 		var old2new = new HashMap<Root, Root>();
 		old2new.put(root1, root2);
 		copySubNetworkRec(root1, root2, old2new);
