@@ -694,6 +694,13 @@ public class TestUtils {
 		return newickFromClusters(all, clusters) + ";";
 	}
 
+	/**
+	 * the Newick string of the rooted tree on the given taxa that has exactly the given clusters (and the leaves)
+	 */
+	public static String newickFromClusters(Set<BitSet> clusters, BitSet taxa) {
+		return newickFromClusters(taxa, clusters) + ";";
+	}
+
 	private static String newickFromClusters(BitSet taxa, Set<BitSet> clusters) {
 		if (taxa.cardinality() == 1) return "t" + taxa.nextSetBit(0);
 		// the children are the largest clusters properly inside, and the taxa that are in none of them
@@ -741,6 +748,43 @@ public class TestUtils {
 				if (d.cardinality() == 1 || random.nextDouble() >= leaveOut) kept.add(d);
 			}
 			result.add(newickFromClusters(kept, n));
+		}
+		return result;
+	}
+
+	/**
+	 * the tree without some of its taxa: each taxon is left out with the given probability, at least four stay
+	 */
+	public static String withoutSomeTaxa(String newick, double leaveOut, Random random) {
+		var clusters = clusters(tree(newick));
+		var all = new BitSet();
+		for (var c : clusters) all.or(c);
+		BitSet keep;
+		do {
+			keep = new BitSet();
+			for (var t = all.nextSetBit(0); t >= 0; t = all.nextSetBit(t + 1)) if (random.nextDouble() >= leaveOut) keep.set(t);
+		} while (keep.cardinality() < Math.min(4, all.cardinality()));
+		var kept = new HashSet<BitSet>();
+		for (var c : clusters) {
+			var d = (BitSet) c.clone();
+			d.and(keep);
+			if (!d.isEmpty() && !d.equals(keep)) kept.add(d);
+		}
+		return newickFromClusters(kept, keep);
+	}
+
+	/**
+	 * rooted trees on some of the taxa 1..n that are all made from one random binary tree: in each, every cluster that
+	 * is not a leaf is left out with the first probability and every taxon with the second. Such trees do not
+	 * conflict: the tree they were made from displays them all
+	 */
+	public static List<String> treesMadeFromOneTree(int n, int count, double leaveOutCluster, double leaveOutTaxon, Random random) {
+		var base = clusters(tree(randomNewick(n, random, false)));
+		var result = new ArrayList<String>();
+		for (var i = 0; i < count; i++) {
+			var kept = new HashSet<BitSet>();
+			for (var c : base) if (c.cardinality() == 1 || random.nextDouble() >= leaveOutCluster) kept.add(c);
+			result.add(withoutSomeTaxa(newickFromClusters(kept, n), leaveOutTaxon, random));
 		}
 		return result;
 	}

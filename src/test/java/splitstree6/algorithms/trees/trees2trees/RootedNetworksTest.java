@@ -284,6 +284,34 @@ public class RootedNetworksTest {
 	}
 
 	/**
+	 * trees that do not conflict need no reticulation, also if they are not fully resolved and lack taxa of each other
+	 */
+	@Test
+	void phyloFusionTreesThatDoNotConflict() throws Exception {
+		// On t1, t3, t5, t6, which both have, the first tree is ((t3,t6),t5,t1) and the second (t3,t6,(t5,t1)): they agree.
+		// The first says that t4 goes with t5 and t2 with t3, so there is one tree that displays both, and it is the
+		// answer. Until 12.2026 the answer was a network with one reticulation: the first tree was not refined by the
+		// second, which lacks t2 and t4, and so t1 came to stand in two places
+		var trees = trees("(((t2,t3),t6),(t4,t5),t1);", "(t3,t6,(t5,t1));");
+		var network = run(newPhyloFusion(), trees, 6).getTree(1);
+		assertEquals(0, reticulations(network));
+		assertEquals(clusters(tree("(((t2,t3),t6),((t4,t5),t1));")), clusters(network));
+
+		// two trees made from one tree, by leaving out clusters and taxa: that tree displays both. Until 12.2026 a
+		// reticulation or more was reported for 92 of 500 such pairs on 20 taxa
+		var random = new Random(99);
+		for (var r = 0; r < 100; r++) {
+			var n = 8 + r % 9;
+			var newick = treesMadeFromOneTree(n, 2, 0.3, 0.2, random);
+			trees = trees(newick.get(0), newick.get(1));
+			network = run(newPhyloFusion(), trees, n).getTree(1);
+			assertEquals(0, reticulations(network), "pair " + r + ": " + newick);
+			var contained = containedTrees(network, n);
+			for (var t = 1; t <= 2; t++) assertTrue(displays(contained, trees.getTree(t)), "pair " + r + ": tree " + t + " not displayed");
+		}
+	}
+
+	/**
 	 * a network with one reticulation: t3 is below both the parent of t1,t2 and the parent of t4
 	 */
 	private static TreesBlock network() throws Exception {

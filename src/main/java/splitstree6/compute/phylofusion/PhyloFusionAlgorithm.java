@@ -190,7 +190,7 @@ public class PhyloFusionAlgorithm {
 		progress.setProgress(1);
 
 		// seed ordering:
-		scoredOrderings2.add(new ScoredOrdering(Integer.MAX_VALUE, 0, BitSetUtils.asArray(taxa)));
+		scoredOrderings2.add(new ScoredOrdering(Integer.MAX_VALUE, 0, seedOrdering(taxa, treeTaxa)));
 
 		var bestScores = new int[iterations];
 
@@ -240,6 +240,18 @@ public class PhyloFusionAlgorithm {
 		}
 
 		return scoredOrderings2.stream().map(ScoredOrdering::ordering).map(PhyloFusionAlgorithm::ranking).toList();
+	}
+
+	/**
+	 * the ordering that the search starts from: the taxa that more of the trees have come first, and among those that
+	 * equally many have, the order of their numbers. A taxon that few trees have costs nothing as an element of another
+	 * taxon's sequence, and can cost much as the first taxon of a subtree, where the trees that lack it cannot follow.
+	 * For trees on the same taxa this is the order of the numbers, as it was for all trees until 12.2026
+	 */
+	static int[] seedOrdering(BitSet taxa, List<BitSet> treeTaxa) {
+		return taxa.stream().boxed()
+				.sorted(Comparator.comparingLong((Integer t) -> -treeTaxa.stream().filter(set -> set.get(t)).count()).thenComparingInt(t -> t))
+				.mapToInt(t -> t).toArray();
 	}
 
 	public record ScoredOrdering(int score, int iteration, int[] ordering) {

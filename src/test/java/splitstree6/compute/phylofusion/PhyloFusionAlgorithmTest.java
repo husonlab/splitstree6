@@ -237,6 +237,18 @@ public class PhyloFusionAlgorithmTest {
 		return tree;
 	}
 
+	/**
+	 * the search starts with the taxa that more of the trees have, and otherwise in the order of their numbers
+	 */
+	@Test
+	void theSearchStartsWithTheTaxaThatMoreTreesHave() {
+		var all = set(1, 2, 3, 4, 5, 6);
+		// t2 and t5 are in three trees, t1, t4 and t6 in two, t3 in one
+		assertArrayEquals(new int[]{2, 5, 1, 4, 6, 3}, PhyloFusionAlgorithm.seedOrdering(all, List.of(set(1, 2, 4, 5), set(2, 3, 5, 6), set(1, 2, 4, 5, 6))));
+		// trees on the same taxa: the order of the numbers
+		assertArrayEquals(new int[]{1, 2, 3, 4, 5, 6}, PhyloFusionAlgorithm.seedOrdering(all, List.of(all, all)));
+	}
+
 	@Test
 	void fastScoreAgrees() throws Exception {
 		var random = new Random(98);

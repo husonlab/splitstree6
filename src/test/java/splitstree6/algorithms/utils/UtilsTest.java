@@ -232,8 +232,7 @@ public class UtilsTest {
 	}
 
 	/**
-	 * trees on different taxa: a tree is refined only by a tree that has all taxa below the node concerned, and edge
-	 * lengths are kept
+	 * trees on different taxa are compared on the taxa that both have, and edge lengths are kept
 	 */
 	@Test
 	void mutualRefinementOfTreesOnDifferentTaxa() {
@@ -243,8 +242,101 @@ public class UtilsTest {
 		// here it has all of t1, t2, t3
 		refined = refine(List.of("((t1,t2,t3),t4,t5);", "((t1,t2),t3);"));
 		assertTrue(refined.get(0).contains(set(1, 2)));
+
+		// The first tree says that t1, t2, t3 are together apart from t4, the second leaves that open. The second also
+		// has t5, next to t1, and the first lacks t5: so t5 goes along with t1. Until 12.2026 nothing was done, because
+		// the cluster t1,t2,t3 cuts across the child (t5,t1)
+		refined = refine(List.of("((t1,(t2,t3)),t4);", "((t5,t1),(t2,t3),t4);"));
+		assertEquals(Set.of(set(1), set(2), set(3), set(4), set(5), set(1, 5), set(2, 3), set(1, 2, 3, 5)), refined.get(1));
+		assertEquals(clusters(tree("((t1,(t2,t3)),t4);")), refined.get(0));
+
+		// t4 is in the first tree only: no tree says where it lies, so it stays where it is, and t1, t2 are put together
+		// apart from t3, as the second tree says
+		refined = refine(List.of("(t1,t2,t3,t4);", "((t1,t2),t3);"));
+		assertEquals(Set.of(set(1), set(2), set(3), set(4), set(1, 2)), refined.get(0));
+		// with a third tree that has t4, the second tree cannot be used there: it does not say on which side t4 lies,
+		// and the third does (with t1). Then t2 joins them apart from t3, as the second tree says of t1 and t2
+		for (var newick : List.of(List.of("(t1,t2,t3,t4);", "((t1,t2),t3);", "((t1,t4),t2,t3);"), List.of("((t1,t4),t2,t3);", "((t1,t2),t3);", "(t1,t2,t3,t4);"))) {
+			refined = refine(newick);
+			for (var k = 0; k < 3; k++)
+				assertEquals(newick.get(k).equals("((t1,t2),t3);") ? Set.of(set(1), set(2), set(3), set(1, 2)) : Set.of(set(1), set(2), set(3), set(4), set(1, 4), set(1, 2, 4)), refined.get(k), "tree " + k);
+		}
 		var withLengths = TreeMutualRefinement.apply(List.of(tree("((t1:1,t2:2,t3:3):4,t4:5,t5:6);"), tree("(((t1:1,t2:1):1,t3:1):1,t4:1,t5:1);")));
 		assertEquals(pathDistances(tree("((t1:1,t2:2,t3:3):4,t4:5,t5:6);"), 5)[0][1], pathDistances(withLengths.get(0), 5)[0][1], 1e-12);
 		assertEquals(21.0, withLengths.get(0).edgeStream().mapToDouble(withLengths.get(0)::getWeight).sum(), 1e-12);
+	}
+
+	private static BitSet taxaOf(Set<BitSet> clusters) {
+		var all = new BitSet();
+		for (var c : clusters) all.or(c);
+		return all;
+	}
+
+	private static Set<BitSet> restricted(Set<BitSet> clusters, BitSet taxa) {
+		var result = new HashSet<BitSet>();
+		for (var c : clusters) {
+			var d = (BitSet) c.clone();
+			d.and(taxa);
+			if (d.cardinality() >= 2 && !d.equals(taxa)) result.add(d);
+		}
+		return result;
+	}
+
+	/**
+	 * two trees made from one tree, by leaving out clusters and taxa, agree on the taxa that both have. After the
+	 * refinement each has, on those taxa, the clusters of both: restricted to them they are the same tree. Until
+	 * 12.2026 they were not, for most such pairs
+	 */
+	@Test
+	void mutualRefinementMakesTreesFromOneTreeEqualOnTheirSharedTaxa() {
+		var random = new Random(201);
+		for (var r = 0; r < 300; r++) {
+			var newick = treesMadeFromOneTree(12, 2, 0.4, 0.25, random);
+			var before = List.of(clusters(tree(newick.get(0))), clusters(tree(newick.get(1))));
+			var refined = refine(newick);
+			var shared = taxaOf(before.get(0));
+			shared.and(taxaOf(before.get(1)));
+			var expected = restricted(before.get(0), shared);
+			expected.addAll(restricted(before.get(1), shared));
+			for (var k = 0; k < 2; k++) {
+				assertTrue(refined.get(k).containsAll(before.get(k)), "pair " + r + ": a cluster is lost");
+				assertEquals(taxaOf(before.get(k)), taxaOf(refined.get(k)), "pair " + r + ": the taxa changed");
+				for (var c : refined.get(k)) assertTrue(fits(c, refined.get(k)), "pair " + r + ": not a tree");
+				assertEquals(expected, restricted(refined.get(k), shared), "pair " + r + ", tree " + k + " on the shared taxa");
+			}
+		}
+	}
+
+	/**
+	 * on random trees on different taxa that are not fully resolved and partly conflict: no cluster is lost, the result
+	 * is a tree on the same taxa, a second application changes nothing, and the result does not depend on the order of
+	 * the trees
+	 */
+	@Test
+	void mutualRefinementOfTreesOnDifferentTaxaDoesNotDependOnTheirOrder() {
+		var random = new Random(202);
+		for (var r = 0; r < 300; r++) {
+			var newick = new ArrayList<String>();
+			for (var line : relatedUnresolvedTrees(10, 2 + r % 4, 0.4, random)) newick.add(withoutSomeTaxa(line, 0.2, random));
+			var refined = refine(newick);
+			for (var k = 0; k < newick.size(); k++) {
+				var before = clusters(tree(newick.get(k)));
+				assertTrue(refined.get(k).containsAll(before), "set " + r + ": a cluster is lost");
+				assertEquals(taxaOf(before), taxaOf(refined.get(k)), "set " + r + ": the taxa changed");
+				for (var c : refined.get(k)) assertTrue(fits(c, refined.get(k)), "set " + r + ": not a tree");
+			}
+			// again, on the result
+			var lines = new ArrayList<String>();
+			for (var clusters : refined) lines.add(newickFromClusters(clusters, taxaOf(clusters)));
+			assertEquals(refined, refine(lines), "set " + r + ": a second application changes the trees");
+			// in another order
+			var order = new ArrayList<Integer>();
+			for (var k = 0; k < newick.size(); k++) order.add(k);
+			Collections.shuffle(order, random);
+			var shuffled = new ArrayList<String>();
+			for (var k : order) shuffled.add(newick.get(k));
+			var result = refine(shuffled);
+			for (var k = 0; k < order.size(); k++) assertEquals(refined.get(order.get(k)), result.get(k), "set " + r + ": the result depends on the order");
+		}
 	}
 }
