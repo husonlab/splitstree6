@@ -55,7 +55,7 @@ public class OptionDefaultsTest {
 		assertEquals("Count", optionValues(new ConsensusOutline()).get("optionEdgeWeightsProperty"));
 		assertEquals("Mean", optionValues(new ConsensusSplits()).get("optionEdgeWeightsProperty"));
 		assertEquals("Count", optionValues(new ClusterNetwork()).get("optionEdgeWeightsProperty"));
-		assertEquals(Map.of("optionFirstTreeProperty", "1", "optionSecondTreeProperty", "2", "optionOnlyOneNetworkProperty", "true", "optionRerootToMinimizeProperty", "false", "optionTreeChildOnlyProperty", "false"),
+		assertEquals(Map.of("optionFirstTreeProperty", "1", "optionSecondTreeProperty", "2", "optionOnlyOneNetworkProperty", "true", "optionRerootToMinimizeProperty", "false", "optionTreeChildOnlyProperty", "false", "optionCollapseTanglesProperty", "false"),
 				optionValues(new AutumnAlgorithm()));
 		var phyloFusion = optionValues(new PhyloFusion());
 		assertEquals("true", phyloFusion.get("optionMutualRefinementProperty"));

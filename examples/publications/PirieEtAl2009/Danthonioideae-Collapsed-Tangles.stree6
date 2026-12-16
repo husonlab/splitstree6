@@ -3,7 +3,7 @@
 BEGIN SPLITSTREE6;
 DIMENSIONS nDataNodes=8 nAlgorithms=5;
 PROGRAM version='SplitsTree (version dev) - License GPL v3';
-WORKFLOW creationDate='1796375386871'; [Fri Dec 04 10:09:46 CET 2026]
+WORKFLOW creationDate='1796379100749'; [Fri Dec 04 11:11:40 CET 2026]
 END; [SPLITSTREE6]
 
 [!
@@ -580,8 +580,8 @@ OPTIONS
 	Diagram = 'RectangularCladogram',
 	Averaging = 'ChildAverage',
 	Orientation = 'Rotate0Deg',
-	HorizontalZoomFactor = 1,
-	VerticalZoomFactor = 1,
+	HorizontalZoomFactor = 0.4249735,
+	VerticalZoomFactor = 0.81954447,
 	FontScaleFactor = 1,
 	LabelEdgesBy = 'None',
 	ShowQRCode = 'false';
