@@ -224,6 +224,66 @@ public class RootedNetworksTest {
 	// ---------- trees from networks ----------
 
 	/**
+	 * does the network display the tree on the taxa of the tree: is there a contained tree whose clusters, restricted to
+	 * those taxa, include all clusters of the tree. A multifurcation may be displayed resolved.
+	 */
+	private static boolean displays(Set<Set<BitSet>> contained, PhyloTree tree) {
+		var wanted = clusters(tree);
+		var taxa = new BitSet();
+		for (var cluster : wanted) taxa.or(cluster);
+		for (var clusters : contained) {
+			var restricted = new HashSet<BitSet>();
+			for (var cluster : clusters) {
+				var set = (BitSet) cluster.clone();
+				set.and(taxa);
+				restricted.add(set);
+			}
+			if (restricted.containsAll(wanted)) return true;
+		}
+		return false;
+	}
+
+	@Test
+	void phyloFusionMultifurcatingTrees() throws Exception {
+		// The first two trees differ, and a network with one reticulation contains two trees, so it would contain these
+		// two and nothing else. Neither has the cluster t2,t3 of the third tree, so two reticulations are needed.
+		// Until 12.2026 the answer was a network with one reticulation that did not display the third tree.
+		var trees = trees("(t2,((t3,t4),t1));", "((t2,t1),(t3,t4));", "((t3,t2),t4,t1);");
+		for (var tracing : new boolean[]{false, true}) {
+			var algorithm = newPhyloFusion();
+			algorithm.setTreeTracing(tracing); // the network is then built by TracedNetwork
+			var network = run(algorithm, trees, 4).getTree(1);
+			var contained = containedTrees(network, 4);
+			for (var t = 1; t <= 3; t++) assertTrue(displays(contained, trees.getTree(t)), "tree " + t + " not displayed, tracing " + tracing);
+			assertEquals(2, reticulations(network), "tracing " + tracing);
+		}
+
+		// two trees that are the same up to a multifurcation need no reticulation
+		var network = run(newPhyloFusion(), trees("((t1,t2,t3),(t4,t5));", "(((t1,t2),t3),(t4,t5));"), 5).getTree(1);
+		assertEquals(0, reticulations(network));
+		assertEquals(clusters(tree("(((t1,t2),t3),(t4,t5));")), clusters(network));
+	}
+
+	@Test
+	void phyloFusionMissingTaxa() throws Exception {
+		// The first two trees have the same four taxa and differ by moving t6, so one reticulation is needed for them.
+		// The third shares only t6 with them, so it needs no more: put (t7,(t6,t4)) in place of t6 and t1 next to the root.
+		// Until 12.2026 this failed with a NullPointerException: whichever of t1, t4, t7 comes first in the ordering among
+		// the taxa of the third tree is mentioned in no sequence, and the network had a second root.
+		var trees = trees("((t5,t3),(t6,t2));", "((t5,(t3,t6)),t2);", "(t1,(t7,(t6,t4)));");
+		for (var tracing : new boolean[]{false, true}) {
+			var algorithm = newPhyloFusion();
+			algorithm.setTreeTracing(tracing);
+			var network = run(algorithm, trees, 7).getTree(1);
+			assertEquals(1, network.nodeStream().filter(v -> v.getInDegree() == 0).count(), "roots, tracing " + tracing);
+			assertEquals(7, network.nodeStream().filter(v -> v.isLeaf()).count());
+			var contained = containedTrees(network, 7);
+			for (var t = 1; t <= 3; t++) assertTrue(displays(contained, trees.getTree(t)), "tree " + t + " not displayed, tracing " + tracing);
+			assertEquals(1, reticulations(network), "tracing " + tracing);
+		}
+	}
+
+	/**
 	 * a network with one reticulation: t3 is below both the parent of t1,t2 and the parent of t4
 	 */
 	private static TreesBlock network() throws Exception {

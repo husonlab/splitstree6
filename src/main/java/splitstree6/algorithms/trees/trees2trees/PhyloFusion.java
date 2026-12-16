@@ -206,14 +206,6 @@ public class PhyloFusion extends Trees2Trees {
 				outputBlock.setReticulated(true);
 			}
 			NetworkUtils.check(network);
-			if (true) {
-				for (var t = 1; t <= treesBlock.getNTrees(); t++) {
-					var tree = treesBlock.getTree(t);
-					if (!PathMultiplicityDistance.contains(taxaBlock.getTaxaSet(), network, tree)) {
-						Warnings.show("Network might not contain tree: " + t);
-					}
-				}
-			}
 			for (var v : network.nodeStream().filter(v -> v.getInDegree() == 1 && v.getOutDegree() == 1).toList()) {
 				network.delDivertex(v);
 			}

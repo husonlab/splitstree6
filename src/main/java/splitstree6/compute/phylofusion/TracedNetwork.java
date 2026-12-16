@@ -33,8 +33,8 @@ import java.util.*;
 /**
  * builds a single PhyloFusion network for a given taxon ranking, tagging each reticulate edge with the input trees
  * that route a lineage through it. This is the metadata-carrying counterpart of {@link PhyloFusionAlgorithm#computeNetwork}:
- * per-tree hyper-sequences are stamped with their tree of origin, the metadata rides through the shortest-common-hyper-
- * sequence alignment ({@link TracedSCS}), and the network builder reads it off to label the reticulate edges.
+ * per-tree hyper-sequences are stamped with their tree of origin, the metadata rides through the alignment
+ * ({@link HyperSequenceAligner}), and the network builder reads it off to label the reticulate edges.
  * <p>
  * Banu Cetinkaya, 2026
  */
@@ -53,14 +53,28 @@ public class TracedNetwork {
 		var table = computeHyperSequenceTable(progress, useRefinement, useMissingTaxa, allTaxa, taxonRank, treeTaxa, trees);
 		var map = new HashMap<Integer, TracedHyperSequence>();
 		for (var t : table.rowKeySet()) {
-			var hyperSequence = TracedSCS.progressive(new ArrayList<>(table.row(t).values()));
-			if (hyperSequence != null)
-				hyperSequence = simplifyTraceSequence(hyperSequence);
-			map.put(t, hyperSequence);
+			map.put(t, HyperSequenceAligner.applyTraced(table.row(t).values()));
 		}
+		attachOrphans(allTaxa, taxonRank, map);
 		var network = computeNetwork(taxonRank, map);
 		expandActiveToOriginalTreeIds(network, representedTreeIds);
 		return network;
+	}
+
+	/**
+	 * as {@link PhyloFusionAlgorithm#attachOrphans}. The new elements carry no tree ids: a tree whose first taxon is an
+	 * orphan is displayed below the start of that taxon's lineage, so it does not use the edge that leads there.
+	 */
+	private static void attachOrphans(BitSet allTaxa, int[] taxonRank, Map<Integer, TracedHyperSequence> map) {
+		var orphans = PhyloFusionAlgorithm.orphans(allTaxa, taxonRank, unionTaxa(map.values().stream().flatMap(s -> s.elements().stream()).toList()));
+		if (!orphans.isEmpty()) {
+			var first = findMin(allTaxa, taxonRank);
+			var sequence = new TracedHyperSequence(map.containsKey(first) ? new ArrayList<>(map.get(first).elements()) : new ArrayList<>());
+			for (var t : orphans) {
+				sequence.elements().add(0, new TracedHyperSequence.Element(BitSetUtils.asBitSet(t)));
+			}
+			map.put(first, sequence);
+		}
 	}
 
 	/**
@@ -304,37 +318,6 @@ public class TracedNetwork {
 					}
 				}
 			}
-		}
-	}
-
-	/**
-	 * drop from each element the taxa carried by the next, transferring their metadata forward first
-	 */
-	private static TracedHyperSequence simplifyTraceSequence(TracedHyperSequence hyperSequence) {
-		var simplified = new TracedHyperSequence();
-		if (hyperSequence == null || hyperSequence.isEmpty())
-			return simplified;
-		var working = hyperSequence.copy().elements();
-		for (var i = 0; i < working.size() - 1; i++) {
-			var current = working.get(i);
-			var next = working.get(i + 1);
-			transferOverlapTreeInfo(current, next);
-			var keep = BitSetUtils.minus(current.taxa(), next.taxa());
-			if (keep.cardinality() > 0)
-				simplified.add(current.inducedBy(keep));
-		}
-		simplified.add(working.get(working.size() - 1).copy());
-		simplified.removeEmptyElements();
-		return simplified;
-	}
-
-	private static void transferOverlapTreeInfo(TracedHyperSequence.Element current, TracedHyperSequence.Element next) {
-		var overlap = (BitSet) current.taxa().clone();
-		overlap.and(next.taxa());
-		for (int taxon = overlap.nextSetBit(0); taxon >= 0; taxon = overlap.nextSetBit(taxon + 1)) {
-			var currentTrees = current.treeIdsPerTaxon().get(taxon);
-			if (currentTrees != null)
-				next.treeIdsPerTaxon().computeIfAbsent(taxon, k -> new BitSet()).or((BitSet) currentTrees.clone());
 		}
 	}
 

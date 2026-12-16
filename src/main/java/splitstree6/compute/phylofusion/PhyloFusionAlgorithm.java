@@ -27,7 +27,6 @@ import jloda.util.*;
 import jloda.util.progress.ProgressListener;
 import splitstree6.utils.PathMultiplicityDistance;
 import splitstree6.xtra.hyperstrings.HyperSequence;
-import splitstree6.xtra.hyperstrings.ProgressiveSCS;
 
 import java.io.IOException;
 import java.util.*;
@@ -83,6 +82,11 @@ public class PhyloFusionAlgorithm {
 				tree.setWeight(e, 0);
 				tree.setRoot(root);
 			}
+			// a node with one parent and one child (groupNonSeparatedTaxa leaves some) says nothing about the taxa; it
+			// would only put an empty element into a sequence and keep the tree away from the fast scoring
+			for (var v : tree.nodeStream().filter(v -> v.getInDegree() == 1 && v.getOutDegree() == 1).toList()) {
+				tree.delDivertex(v);
+			}
 			trees.add(tree);
 			treeTaxa.add(BitSetUtils.asBitSet(tree.getTaxa()));
 		}
@@ -97,28 +101,23 @@ public class PhyloFusionAlgorithm {
 		var bestHybridizationNumber = new Single<>(Integer.MAX_VALUE);
 		var best = new ArrayList<Pair<int[], Map<Integer, HyperSequence>>>();
 
-		for (var ranking : computeTaxonRankings(progress, multifurcating, missingTaxa, allTaxa, treeTaxa, trees)) {
-			var taxonHyperSequencesMap = computeHyperSequenceTable(progress,
-					multifurcating && useRefinementHeuristic, missingTaxa && useMissingTaxaHeuristic,
-					allTaxa, ranking, treeTaxa, trees);
+		// orderings must be scored with the rules that the network is then built with: scoring with a heuristic that
+		// is switched off (as was done until 12.2026) makes the search prefer orderings for a network that is not built
+		var useRefinementRule = multifurcating && useRefinementHeuristic;
+		var useMissingTaxaRule = missingTaxa && useMissingTaxaHeuristic;
+
+		var fastScore = (!multifurcating && !missingTaxa ? FastScore.create(trees, allTaxa) : null);
+
+		for (var ranking : computeTaxonRankings(progress, useRefinementRule, useMissingTaxaRule, allTaxa, treeTaxa, trees, fastScore)) {
+			var taxonHyperSequencesMap = computeHyperSequenceTable(progress, useRefinementRule, useMissingTaxaRule, allTaxa, ranking, treeTaxa, trees);
 			var taxonHyperSequenceMap = new HashMap<Integer, HyperSequence>();
 			// todo: take different optimal SCS into account
 			for (var t : taxonHyperSequencesMap.rowKeySet()) {
-				var hyperSequence = ProgressiveSCS.apply(new ArrayList<>(taxonHyperSequencesMap.row(t).values()));
-
-				// simplification
-				if (hyperSequence != null) {
-					var prev = new BitSet();
-					for (var i = 0; i + 1 < hyperSequence.size(); i++) {
-						var item = hyperSequence.get(i);
-						var next = hyperSequence.get(i + 1);
-						prev = BitSetUtils.minus(BitSetUtils.intersection(item, next), prev);
-						item.andNot(prev);
-					}
-					hyperSequence.removeEmptyElements();
-				}
-				taxonHyperSequenceMap.put(t, hyperSequence);
+				// no simplification afterwards: removing from an element the taxa of the next one is not sound for
+				// elements of more than one taxon, and the aligner returns no two consecutive elements that share a taxon
+				taxonHyperSequenceMap.put(t, HyperSequenceAligner.apply(taxonHyperSequencesMap.row(t).values()));
 			}
+			attachOrphans(allTaxa, ranking, taxonHyperSequenceMap);
 
 			var hybridizationNumber = computeHybridizationNumber(allTaxa.cardinality(), taxonHyperSequenceMap);
 			if (hybridizationNumber < bestHybridizationNumber.get()) {
@@ -158,7 +157,7 @@ public class PhyloFusionAlgorithm {
 			// tree tracing (Banu Cetinkaya): rebuild the network for this ranking with per-tree metadata, so every
 			// reticulate edge carries the ids of the input trees that route a lineage through it
 			var network = treeTracing
-					? TracedNetwork.build(progress, multifurcating && useRefinementHeuristic, missingTaxa && useMissingTaxaHeuristic,
+					? TracedNetwork.build(progress, useRefinementRule, useMissingTaxaRule,
 					allTaxa, pair.getFirst(), treeTaxa, trees, representedTreeIds)
 					: computeNetwork(pair.getFirst(), pair.getSecond());
 			if (result.stream().noneMatch(other -> PathMultiplicityDistance.compute(network, other) == 0)) {
@@ -169,8 +168,13 @@ public class PhyloFusionAlgorithm {
 		return result;
 	}
 
-	private static List<int[]> computeTaxonRankings(ProgressListener progress, boolean multifurcating, boolean missingTaxa,
-													BitSet taxa, List<BitSet> treeTaxa, ArrayList<PhyloTree> trees) throws CanceledException {
+	/**
+	 * search for taxon orderings that give a small hybridization number
+	 *
+	 * @param fastScore scores an ordering for binary trees on the same taxa, or null
+	 */
+	private static List<int[]> computeTaxonRankings(ProgressListener progress, boolean useRefinementHeuristic, boolean useMissingTaxaHeuristic,
+													BitSet taxa, List<BitSet> treeTaxa, ArrayList<PhyloTree> trees, FastScore fastScore) throws CanceledException {
 		final var nTax = taxa.cardinality();
 		final var scoredOrderings1 = new FixedCapacitySortedSet<>(1, ScoredOrdering::compare);
 		final var scoredOrderings2 = new FixedCapacitySortedSet<>(1, ScoredOrdering::compare);
@@ -215,7 +219,7 @@ public class PhyloFusionAlgorithm {
 						for (var other = finalPos; other < nTax; other++) {
 
 							var ordering = copyAndSwap(order.ordering, finalPos, other);
-							var score = evaluate(progress, multifurcating, missingTaxa, taxa, treeTaxa, trees, ordering, finalPos);
+							var score = (fastScore != null ? fastScore.score(ordering) : evaluate(progress, useRefinementHeuristic, useMissingTaxaHeuristic, taxa, treeTaxa, trees, ordering, finalPos));
 							var scoredOrdering = new ScoredOrdering(score, finalIteration, ordering);
 							scoredOrderings2.add(scoredOrdering);
 						}
@@ -249,23 +253,33 @@ public class PhyloFusionAlgorithm {
 		}
 	}
 
-	public static int evaluate(ProgressListener progress, boolean multifurcating, boolean missingTaxa, BitSet taxa, List<BitSet> treeTaxa, List<PhyloTree> trees, int[] ordering, int pos) throws CanceledException {
+	/**
+	 * the hybridization number that an ordering gives
+	 *
+	 * @param useRefinementHeuristic  apply the refinement rule, as the network will be built with
+	 * @param useMissingTaxaHeuristic apply the missing-taxa rule, as the network will be built with
+	 * @param ordering                the taxa in order
+	 * @return hybridization number
+	 */
+	public static int evaluate(ProgressListener progress, boolean useRefinementHeuristic, boolean useMissingTaxaHeuristic, BitSet taxa, List<BitSet> treeTaxa, List<PhyloTree> trees, int[] ordering, int pos) throws CanceledException {
 		if (true) {
-			var taxonHyperSequencesMap = computeHyperSequenceTable(progress, multifurcating, missingTaxa, taxa, ranking(ordering), treeTaxa, trees);
+			var taxonRank = ranking(ordering);
+			var taxonHyperSequencesMap = computeHyperSequenceTable(progress, useRefinementHeuristic, useMissingTaxaHeuristic, taxa, taxonRank, treeTaxa, trees);
 			var taxonHyperSequenceMap = new HashMap<Integer, HyperSequence>();
 			for (var t : taxonHyperSequencesMap.rowKeySet()) {
-				taxonHyperSequenceMap.put(t, ProgressiveSCS.apply(new ArrayList<>(taxonHyperSequencesMap.row(t).values())));
+				taxonHyperSequenceMap.put(t, HyperSequenceAligner.apply(taxonHyperSequencesMap.row(t).values()));
 			}
+			attachOrphans(taxa, taxonRank, taxonHyperSequenceMap);
 			return computeHybridizationNumber(taxa.cardinality(), taxonHyperSequenceMap);
 		} else { // todo: can't get this to work
-			var taxonHyperSequencesMap = computeHyperSequenceTable(progress, multifurcating, missingTaxa, taxa, ranking(ordering), treeTaxa, trees);
+			var taxonHyperSequencesMap = computeHyperSequenceTable(progress, useRefinementHeuristic, useMissingTaxaHeuristic, taxa, ranking(ordering), treeTaxa, trees);
 			var taxonHyperSequenceMap = new HashMap<Integer, HyperSequence>();
 			var activeTaxa = BitSetUtils.asBitSet(Arrays.copyOf(ordering, pos + 1));
 			for (var t : BitSetUtils.members(activeTaxa)) {
 				if (taxonHyperSequencesMap.containsRow(t)) {
 					var sequences = taxonHyperSequencesMap.row(t).values().stream().map(h -> h.induce(activeTaxa))
 							.distinct().collect(Collectors.toCollection(ArrayList::new));
-					taxonHyperSequenceMap.put(t, ProgressiveSCS.apply(sequences));
+					taxonHyperSequenceMap.put(t, HyperSequenceAligner.apply(sequences));
 				}
 			}
 			return computeHybridizationNumber(activeTaxa.cardinality(), taxonHyperSequenceMap);
@@ -304,6 +318,49 @@ public class PhyloFusionAlgorithm {
 			}
 		}
 		return total - (nTaxa - 1);
+	}
+
+	/**
+	 * the taxa that have no place in the network: all but the first that occur in no element of any sequence.
+	 * With missing taxa, a taxon that comes first among the taxa of every tree that has it, without being the first of
+	 * all, is the last entry of no lineage, so nothing leads to the start of its own. Without this, the network had
+	 * two roots, or building it failed.
+	 *
+	 * @param referenced the union of all elements of all sequences
+	 * @return the orphans, by decreasing rank
+	 */
+	static ArrayList<Integer> orphans(BitSet allTaxa, int[] taxonRank, BitSet referenced) {
+		var orphans = BitSetUtils.minus(allTaxa, referenced);
+		orphans.clear(findMin(allTaxa, taxonRank));
+		var list = new ArrayList<>(BitSetUtils.asList(orphans));
+		list.sort(Comparator.comparingInt(t -> -taxonRank[t]));
+		return list;
+	}
+
+	/**
+	 * put all orphans at the top of the sequence of the first taxon, in the order of their rank. Each then hangs off
+	 * the lineage of the first taxon by a tree edge, and counts as one in the hybridization number, as any other taxon
+	 * that is used once.
+	 *
+	 * @param taxonHyperSequenceMap the taxon to hypersequence map, is modified
+	 */
+	public static void attachOrphans(BitSet allTaxa, int[] taxonRank, Map<Integer, HyperSequence> taxonHyperSequenceMap) {
+		var referenced = new BitSet();
+		for (var sequence : taxonHyperSequenceMap.values()) {
+			for (var element : sequence.elements()) {
+				referenced.or(element);
+			}
+		}
+		var orphans = orphans(allTaxa, taxonRank, referenced);
+		if (!orphans.isEmpty()) {
+			// a copy, because the sequence may be the one in the table, if only one tree has a sequence for the first taxon
+			var first = findMin(allTaxa, taxonRank);
+			var sequence = new HyperSequence(taxonHyperSequenceMap.containsKey(first) ? new ArrayList<>(taxonHyperSequenceMap.get(first).elements()) : new ArrayList<>());
+			for (var t : orphans) {
+				sequence.elements().add(0, BitSetUtils.asBitSet(t));
+			}
+			taxonHyperSequenceMap.put(first, sequence);
+		}
 	}
 
 	/**
