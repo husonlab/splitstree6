@@ -201,6 +201,14 @@ public class ClusterReduction {
 				u1.setTaxa(taxa1);
 				placeHolderTaxa.set(u1.getTaxa().nextSetBit(0));
 				u1.reorderChildren();
+				// If the component is only some of the children of v1, a leaf stands for it in what is left of the tree
+				// (if it is all of them, v1 itself is that leaf). Until 12.2026 nothing was put in its place: what was left
+				// was scored as if the cluster were not there, and the hybrid number came out too small for some trees
+				// that are not fully resolved (ai/lab/2026-12-16_autumn-no-network.md)
+				if (v1.getOutDegree() > 0) {
+					v1.newEdge(v1, v1.newNode(taxa1));
+					v1.reorderChildren();
+				}
 
 				var component2 = pairOfConnectedComponents.getSecond();
 				var u2 = v2.newNode();
@@ -212,6 +220,10 @@ public class ClusterReduction {
 				}
 				u2.setTaxa(taxa2);
 				u2.reorderChildren();
+				if (v2.getOutDegree() > 0) {
+					v2.newEdge(v2, v2.newNode(taxa2));
+					v2.reorderChildren();
+				}
 
 				if (!taxa1.equals(taxa2))
 					throw new RuntimeException("Unequal taxon sets: " + StringUtils.toString(X) + " vs " + StringUtils.toString(Y));

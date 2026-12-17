@@ -21,7 +21,10 @@ package splitstree6.algorithms.trees.trees2trees;
 
 import jloda.phylo.PhyloTree;
 import jloda.util.progress.ProgressSilent;
+import jloda.util.Single;
 import org.junit.jupiter.api.Test;
+import splitstree6.compute.autumn.hybridnetwork.ComputeHybridizationNetwork;
+import splitstree6.compute.autumn.hybridnumber.ComputeHybridNumber;
 import splitstree6.data.TreesBlock;
 import splitstree6.utils.TreesUtils;
 
@@ -162,6 +165,84 @@ public class RootedNetworksTest {
 			assertEquals(0, reticulations(same.getTree(1)));
 			assertEquals(clusters(trees.getTree(1)), clusters(same.getTree(1)));
 			assertFalse(same.isReticulated());
+		}
+	}
+
+	/**
+	 * two trees that are not fully resolved. The clusters t3,t4 and t1,t4 do not fit together, and neither do
+	 * t1,t2,t3,t4 and t1,t3,t4,t5; whichever taxon is removed, one of the two pairs still does not fit, so one
+	 * reticulation is not enough. Two are: without t4 and t5 the trees are (t1,t2,t3) and ((t1,t3),t2).
+	 * Until 12.2026 the hybrid number was computed as 1, and Autumn returned no network: t1 and (t3,t4) are some of the
+	 * children of their node and form a cluster of both trees, and the cluster reduction left nothing in their place
+	 */
+	@Test
+	void autumnTreesThatAreNotFullyResolved() throws Exception {
+		var trees = trees("((t1,t2,(t3,t4)),t5);", "(((t1,t4),t3,t5),t2);");
+		assertEquals(2, hybridizationNumber(trees.getTree(1), trees.getTree(2)));
+		assertEquals(2, ComputeHybridNumber.apply(trees.getTree(1), trees.getTree(2), new ProgressSilent()));
+		for (var algorithm : List.of(new AutumnAlgorithm(), autumn(false))) {
+			var child = run(algorithm, trees, 5);
+			assertTrue(child.getNTrees() >= 1, "no network");
+			assertTrue(child.isReticulated());
+			for (var network : child.getTrees()) {
+				assertEquals(2, reticulations(network));
+				var contained = containedTrees(network, 5);
+				for (var t = 1; t <= 2; t++) assertTrue(displays(contained, trees.getTree(t)), "tree " + t + " not displayed");
+			}
+		}
+	}
+
+	/**
+	 * the bound that the network search is given saves work and does not decide the result: with a bound that is too
+	 * small, the same networks are found. Until 12.2026 none was
+	 */
+	@Test
+	void autumnWithABoundThatIsTooSmall() throws Exception {
+		var trees = trees("((t1,t2,(t3,t4)),t5);", "(((t1,t4),t3,t5),t2);");
+		var expected = new HashSet<Set<BitSet>>();
+		for (var network : run(autumn(false), trees, 5).getTrees()) expected.add(hardwired(network, 5));
+		for (var bound = 0; bound <= 3; bound++) {
+			var number = new Single<>(0);
+			var networks = ComputeHybridizationNetwork.apply(taxa(5), trees.getTree(1), trees.getTree(2), bound, new ProgressSilent(), number, false, false, false);
+			assertEquals(2, number.get(), "bound " + bound);
+			var found = new HashSet<Set<BitSet>>();
+			for (var network : networks) {
+				assertEquals(2, reticulations(network), "bound " + bound);
+				found.add(hardwired(network, 5));
+			}
+			assertEquals(expected, found, "bound " + bound);
+		}
+		// two trees that differ by one move, and a bound of 0
+		var pair = trees(pairAtDistanceOne(8, new Random(5)));
+		var number = new Single<>(0);
+		var networks = ComputeHybridizationNetwork.apply(taxa(8), pair.getTree(1), pair.getTree(2), 0, new ProgressSilent(), number, true, false, false);
+		assertEquals(1, number.get());
+		assertEquals(1, networks.length);
+		assertEquals(1, reticulations(networks[0]));
+	}
+
+	/**
+	 * pairs of trees that conflict and are not fully resolved: the number that Autumn's first half computes is not below
+	 * the hybridization number as an independent recursion finds it, and every network that Autumn returns has that
+	 * number of reticulations and displays both trees
+	 */
+	@Test
+	void autumnOnUnresolvedTreesAgainstARecursion() throws Exception {
+		var random = new Random(31);
+		for (var r = 0; r < 120; r++) {
+			var n = 8 + r % 5;
+			var pair = conflictingUnresolvedTrees(n, 2 + r % 3, 0.35, random);
+			var trees = trees(pair);
+			var expected = hybridizationNumber(trees.getTree(1), trees.getTree(2));
+			var message = "pair " + r + ": " + pair[0] + " " + pair[1];
+			assertTrue(ComputeHybridNumber.apply(trees.getTree(1), trees.getTree(2), new ProgressSilent()) >= expected, message);
+			var child = run(new AutumnAlgorithm(), trees, n);
+			assertTrue(child.getNTrees() >= 1, message);
+			for (var network : child.getTrees()) {
+				assertEquals(expected, reticulations(network), message);
+				var contained = containedTrees(network, n);
+				for (var t = 1; t <= 2; t++) assertTrue(displays(contained, trees.getTree(t)), message + ": tree " + t + " not displayed");
+			}
 		}
 	}
 
@@ -308,6 +389,36 @@ public class RootedNetworksTest {
 			assertEquals(0, reticulations(network), "pair " + r + ": " + newick);
 			var contained = containedTrees(network, n);
 			for (var t = 1; t <= 2; t++) assertTrue(displays(contained, trees.getTree(t)), "pair " + r + ": tree " + t + " not displayed");
+		}
+	}
+
+	/**
+	 * with the option TreeChildOnly, Autumn reports those of the networks it has computed in which every node that is
+	 * not a leaf has a child that is not a reticulation. That may be none of them, and then the result is empty and a
+	 * warning says so. Whatever is reported has the minimum number of reticulations
+	 */
+	@Test
+	void autumnTreeChildOnly() throws Exception {
+		var random = new Random(17);
+		for (var r = 0; r < 60; r++) {
+			var n = 8 + r % 4;
+			var pair = conflictingUnresolvedTrees(n, 2 + r % 3, 0, random);
+			var trees = trees(pair);
+			var expected = hybridizationNumber(trees.getTree(1), trees.getTree(2));
+			var message = "pair " + r + ": " + pair[0] + " " + pair[1];
+			for (var onlyOne : new boolean[]{true, false}) {
+				var algorithm = autumn(onlyOne);
+				algorithm.setOptionTreeChildOnly(true);
+				var child = run(algorithm, trees, n);
+				for (var network : child.getTrees()) {
+					assertEquals(expected, reticulations(network), message);
+					for (var v : network.nodes()) {
+						var treeChild = v.getOutDegree() == 0;
+						for (var e : v.outEdges()) if (e.getTarget().getInDegree() <= 1) treeChild = true;
+						assertTrue(treeChild, message + ": not a tree-child network");
+					}
+				}
+			}
 		}
 	}
 

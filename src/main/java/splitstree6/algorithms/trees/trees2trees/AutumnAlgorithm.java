@@ -33,6 +33,7 @@ import splitstree6.compute.phylofusion.NetworkUtils;
 import splitstree6.data.TaxaBlock;
 import splitstree6.data.TreesBlock;
 import splitstree6.utils.TreesUtils;
+import splitstree6.utils.Warnings;
 
 import java.io.IOException;
 import java.util.List;
@@ -105,6 +106,13 @@ public class AutumnAlgorithm extends Trees2Trees {
 		}
 		outputData.getTrees().addAll(ComputeHybridizationNetwork.apply(taxaBlock, firstTree, secondTree, progress, hybridNumber, isOptionOnlyOneNetwork(), isOptionTreeChildOnly(), isOptionCollapseTangles()));
 		outputData.setReticulated(hybridNumber.get() > 0);
+
+		if (outputData.getNTrees() == 0) {
+			if (isOptionTreeChildOnly())
+				Warnings.show("Autumn: no network to report: none of the networks computed is a tree-child network. Turn off the option TreeChildOnly to see them");
+			else
+				Warnings.show("Autumn: no network found");
+		}
 
 		for (var network : outputData.getTrees()) {
 			for (var v : network.nodeStream().filter(network::isUnlabeledDiVertex).toList()) {

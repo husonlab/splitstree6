@@ -790,6 +790,122 @@ public class TestUtils {
 	}
 
 	/**
+	 * two rooted trees on taxa 1..n that conflict and are not fully resolved: a random binary tree, and the same tree
+	 * in which the given number of pairs of taxa were exchanged, one pair after the other; in each of the two, every
+	 * cluster that is not a leaf is left out with the given probability
+	 */
+	public static String[] conflictingUnresolvedTrees(int n, int exchanges, double leaveOut, Random random) {
+		var base = clusters(tree(randomNewick(n, random, false)));
+		var result = new String[2];
+		for (var i = 0; i < 2; i++) {
+			var image = new int[n + 1];
+			for (var t = 1; t <= n; t++) image[t] = t;
+			for (var x = 0; i == 1 && x < exchanges; x++) {
+				int a = 1 + random.nextInt(n), b = 1 + random.nextInt(n);
+				var other = image[a];
+				image[a] = image[b];
+				image[b] = other;
+			}
+			var kept = new HashSet<BitSet>();
+			for (var c : base) {
+				var d = new BitSet();
+				for (var t = c.nextSetBit(0); t >= 0; t = c.nextSetBit(t + 1)) d.set(image[t]);
+				if (d.cardinality() == 1 || random.nextDouble() >= leaveOut) kept.add(d);
+			}
+			result[i] = newickFromClusters(kept, n);
+		}
+		return result;
+	}
+
+	/**
+	 * the hybridization number of two rooted trees, which need not be fully resolved and need not have the same taxa,
+	 * by a recursion on their clusters that has no bound, no reductions and no threads. On the taxa that both trees
+	 * have: taxa that are children of the same node in both trees are merged into one, again and again; if then every
+	 * cluster of one tree is compatible with every cluster of the other, the trees have a common refinement and the
+	 * number is 0; otherwise it is 1 + the smallest number that is left when one taxon (or one group of merged taxa)
+	 * is removed. For trees with at most 62 taxa, and small ones: the time grows with the number of subsets of the taxa
+	 */
+	public static int hybridizationNumber(PhyloTree tree1, PhyloTree tree2) {
+		var clusters1 = clusters(tree1).stream().mapToLong(c -> c.toLongArray()[0]).toArray();
+		var clusters2 = clusters(tree2).stream().mapToLong(c -> c.toLongArray()[0]).toArray();
+		long taxa1 = 0, taxa2 = 0;
+		for (var c : clusters1) taxa1 |= c;
+		for (var c : clusters2) taxa2 |= c;
+		var failed = new HashMap<Long, Integer>();
+		for (var k = 0; ; k++) {
+			if (hybridizationNumberAtMost(clusters1, clusters2, taxa1 & taxa2, k, failed)) return k;
+		}
+	}
+
+	private static boolean hybridizationNumberAtMost(long[] clusters1, long[] clusters2, long taxa, int k, Map<Long, Integer> failed) {
+		var known = failed.get(taxa);
+		if (known != null && known >= k) return false;
+		var units = new ArrayList<Long>();
+		for (var rest = taxa; rest != 0; rest &= rest - 1) units.add(Long.lowestOneBit(rest));
+		var a = innerClusters(clusters1, taxa);
+		var b = innerClusters(clusters2, taxa);
+		var merged = true;
+		while (merged) {
+			merged = false;
+			loop:
+			for (var i = 0; i < units.size(); i++) {
+				for (var j = i + 1; j < units.size(); j++) {
+					long u = units.get(i), v = units.get(j);
+					if (parentCluster(a, u, taxa) == parentCluster(a, v, taxa) && parentCluster(b, u, taxa) == parentCluster(b, v, taxa)) {
+						units.set(i, u | v);
+						units.remove(j);
+						a.remove(u | v);
+						b.remove(u | v);
+						merged = true;
+						break loop;
+					}
+				}
+			}
+		}
+		var compatible = true;
+		loop:
+		for (var c : a) {
+			for (var d : b) {
+				var both = c & d;
+				if (both != 0 && both != c && both != d) {
+					compatible = false;
+					break loop;
+				}
+			}
+		}
+		if (compatible) return true;
+		if (k == 0) return false;
+		for (var u : units) {
+			if (hybridizationNumberAtMost(clusters1, clusters2, taxa & ~u, k - 1, failed)) return true;
+		}
+		failed.merge(taxa, k, Math::max);
+		return false;
+	}
+
+	/**
+	 * the clusters of a tree on the given taxa, without single taxa and without the set of all of them
+	 */
+	private static Set<Long> innerClusters(long[] clusters, long taxa) {
+		var result = new HashSet<Long>();
+		for (var c : clusters) {
+			var d = c & taxa;
+			if (Long.bitCount(d) >= 2 && d != taxa) result.add(d);
+		}
+		return result;
+	}
+
+	/**
+	 * the smallest cluster that properly contains the given one, or the set of all taxa
+	 */
+	private static long parentCluster(Set<Long> clusters, long unit, long taxa) {
+		var best = taxa;
+		for (var c : clusters) {
+			if ((c & unit) == unit && c != unit && Long.bitCount(c) < Long.bitCount(best)) best = c;
+		}
+		return best;
+	}
+
+	/**
 	 * the values of all options of an algorithm, by the names of their property methods
 	 */
 	public static Map<String, String> optionValues(Object algorithm) throws Exception {

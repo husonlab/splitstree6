@@ -73,12 +73,30 @@ public class ComputeHybridizationNetwork {
 	}
 
 	public static PhyloTree[] apply(TaxaBlock taxaBlock, PhyloTree tree1, PhyloTree tree2, ProgressListener progress, Single<Integer> hybridizationNumber, boolean oneResultOnly, boolean treeChildOnly, boolean collapseTangles) throws IOException {
-		var upperBound = ComputeHybridNumber.apply(tree1, tree2, progress);
+		return apply(taxaBlock, tree1, tree2, ComputeHybridNumber.apply(tree1, tree2, progress), progress, hybridizationNumber, oneResultOnly, treeChildOnly, collapseTangles);
+	}
 
-		var computeHybridizationNetwork = new ComputeHybridizationNetwork();
-		computeHybridizationNetwork.treeChildOnly = treeChildOnly;
-		computeHybridizationNetwork.collapseTangles = collapseTangles;
-		var networks = computeHybridizationNetwork.run(tree1, tree2, upperBound, hybridizationNumber, progress, oneResultOnly);
+	/**
+	 * computes the networks, given a bound for the hybrid number. The bound saves work and does not decide the result:
+	 * if the search finds that no network lies within it, the bound was too small, and the search is repeated with the
+	 * bound raised by one. Until 12.2026 nothing was returned in that case
+	 *
+	 * @param upperBound the hybrid number of the two trees, or a number that is not smaller
+	 */
+	public static PhyloTree[] apply(TaxaBlock taxaBlock, PhyloTree tree1, PhyloTree tree2, int upperBound, ProgressListener progress, Single<Integer> hybridizationNumber, boolean oneResultOnly, boolean treeChildOnly, boolean collapseTangles) throws IOException {
+		PhyloTree[] networks;
+		while (true) {
+			var computeHybridizationNetwork = new ComputeHybridizationNetwork();
+			computeHybridizationNetwork.treeChildOnly = treeChildOnly;
+			computeHybridizationNetwork.collapseTangles = collapseTangles;
+			networks = computeHybridizationNetwork.run(tree1, tree2, upperBound, hybridizationNumber, progress, oneResultOnly);
+			// the number that the search returns does not depend on the tree-child filter, so this is not the case in
+			// which networks were found and none of them is tree-child
+			if (hybridizationNumber.get() < LARGE || upperBound >= taxaBlock.getNtax())
+				break;
+			System.err.println("Autumn: no network with at most " + upperBound + " reticulations, the bound for the hybrid number was too small; searching again with " + (upperBound + 1));
+			upperBound++;
+		}
 
 		var label2taxonId = new HashMap<String, Integer>();
 		for (var t = 1; t <= taxaBlock.getNtax(); t++) {
