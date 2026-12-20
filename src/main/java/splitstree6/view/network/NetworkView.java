@@ -152,7 +152,7 @@ public class NetworkView implements IView {
 		controller.getInnerAnchorPane().getChildren().add(traitsFormat.getLegend());
 		DraggableLabel.makeDraggable(traitsFormat.getLegend());
 
-		undoManager.undoableProperty().addListener(e -> mainWindow.setDirty(true));
+		mainWindow.setDirtyOnEdit(undoManager);
 		optionDiagramProperty().addListener(e -> mainWindow.setDirty(true));
 
 		viewTab.emptyProperty().bind(empty);

@@ -39,6 +39,17 @@ public interface IView extends IOptionsCarrier {
 
 	UndoManager getUndoManager();
 
+	/**
+	 * the undo manager of a view is emptied each time the workflow has computed the data of the view anew, as what
+	 * has been recorded for undo usually refers to a drawing that no longer exists. A view whose recorded changes
+	 * remain valid then returns true here, and empties its undo manager itself when they no longer are
+	 *
+	 * @return true, if the undo manager is to be kept when the data of the view has been computed anew
+	 */
+	default boolean isKeepUndoOnUpdate() {
+		return false;
+	}
+
 	ReadOnlyBooleanProperty emptyProperty();
 
 	Node getMainNode();

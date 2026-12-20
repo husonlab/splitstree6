@@ -183,7 +183,7 @@ public class SplitsView implements IView {
 			splitSelectionModel.clearSelection();
 		});
 
-		undoManager.undoableProperty().addListener(e -> mainWindow.setDirty(true));
+		mainWindow.setDirtyOnEdit(undoManager);
 		optionRootingProperty().addListener(e -> mainWindow.setDirty(true));
 		optionRootAngleProperty().addListener(e -> mainWindow.setDirty(true));
 		optionDiagramProperty().addListener(e -> mainWindow.setDirty(true));

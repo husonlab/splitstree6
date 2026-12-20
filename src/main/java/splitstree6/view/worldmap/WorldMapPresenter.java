@@ -150,6 +150,9 @@ public class WorldMapPresenter implements IDisplayTabPresenter {
 		controller.getTwoCopiesToggleButton().selectedProperty().bindBidirectional(view.optionTwoCopiesProperty());
 		controller.getShowDataButton().selectedProperty().bindBidirectional(view.optionShowDataProperty());
 
+		// the color of a taxon is kept in the traits and is saved with the document, so setting one, and undoing or
+		// redoing that, marks the document as modified. Nothing else that is changed in this view does: the view itself
+		// is not written to a document
 		view.getLegend().setUpdateColors((name, oldMap, newMap) -> {
 			var traitsBlock = view.getTraitsBlock();
 			view.getUndoManager().doAndAdd(UndoableRedoableCommand.create("taxon color", () -> {
@@ -158,12 +161,14 @@ public class WorldMapPresenter implements IDisplayTabPresenter {
 				});
 				view.getLegend().getColorMap().putAll(oldMap);
 				view.updateNodes();
+				mainWindow.setDirty(true);
 			}, () -> {
 				newMap.forEach((label, color) -> {
 					traitsBlock.setTaxaColor(mainWindow.getWorkingTaxa().indexOf(label), color);
 				});
 				view.getLegend().getColorMap().putAll(newMap);
 				view.updateNodes();
+				mainWindow.setDirty(true);
 			}));
 		});
 

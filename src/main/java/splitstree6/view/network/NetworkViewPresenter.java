@@ -144,7 +144,7 @@ public class NetworkViewPresenter implements IDisplayTabPresenter {
 		networkPane.setMayRefit(() -> view.getOptionZoomFactor() == 1.0 && !restoredEdits && !view.getUndoManager().isUndoable());
 
 		interactionSetup = new InteractionSetup(mainWindow.getStage(), networkPane, view.getUndoManager(), view.optionEditsProperty(),
-				t -> mainWindow.getWorkingTaxa().get(t), nodeSelectionModel, edgeSelectionModel, mainWindow.getTaxonSelectionModel(), grid);
+				t -> mainWindow.getWorkingTaxa().get(t), nodeSelectionModel, edgeSelectionModel, mainWindow.getTaxonSelectionModel(), grid, view::getOptionZoomFactor);
 
 		networkPane.setRunBeforeUpdate(() -> {
 			nodeSelectionModel.clearSelection();
@@ -269,7 +269,7 @@ public class NetworkViewPresenter implements IDisplayTabPresenter {
 		view.optionLayoutAlgorithmProperty().addListener((v, o, n) -> undoManager.add("layout algorithm", view.optionLayoutAlgorithmProperty(), o, n));
 		view.optionOrientationProperty().addListener((v, o, n) -> undoManager.add("orientation", view.optionOrientationProperty(), o, n));
 		view.optionFontScaleFactorProperty().addListener((v, o, n) -> undoManager.add("font size", view.optionFontScaleFactorProperty(), o, n));
-		view.optionZoomFactorProperty().addListener((v, o, n) -> undoManager.add("zoom factor", view.optionZoomFactorProperty(), o, n));
+		// zooming is not recorded for undo: it changes how the document is looked at, not the document
 
 		SwipeUtils.setOnSwipeLeft(controller.getAnchorPane(), () -> controller.getFlipButton().fire());
 		SwipeUtils.setOnSwipeRight(controller.getAnchorPane(), () -> controller.getFlipButton().fire());
@@ -396,12 +396,13 @@ public class NetworkViewPresenter implements IDisplayTabPresenter {
 		var newPositions = NetworkGrid.snapAll(oldPositions, grid.getSpacing());
 		setPositions(newPositions);
 		if (undoable) {
+			var zoom = view.getOptionZoomFactor();
 			view.getUndoManager().add("snap to grid", () -> {
 				grid.setSnap(false);
-				setPositions(oldPositions);
+				setPositions(atPresentZoom(oldPositions, zoom));
 			}, () -> {
 				grid.setSnap(true);
-				setPositions(newPositions);
+				setPositions(atPresentZoom(newPositions, zoom));
 			});
 		}
 	}
@@ -460,15 +461,16 @@ public class NetworkViewPresenter implements IDisplayTabPresenter {
 			grid.setSnap(true);
 			setPositions(newPositions);
 			NetworkLayout.placeLabelsBottomRight(newPositions.keySet(), LABEL_GAP);
+			var zoom = view.getOptionZoomFactor();
 			view.getUndoManager().add("straighten", () -> {
-				grid.setSpacing(oldSpacing);
+				grid.setSpacing(view.getOptionZoomFactor() / zoom * oldSpacing);
 				grid.setSnap(oldSnap);
-				setPositions(oldPositions);
+				setPositions(atPresentZoom(oldPositions, zoom));
 				NetworkLayout.placeLabels(oldLabelOffsets);
 			}, () -> {
-				grid.setSpacing(spacing);
+				grid.setSpacing(view.getOptionZoomFactor() / zoom * spacing);
 				grid.setSnap(true);
-				setPositions(newPositions);
+				setPositions(atPresentZoom(newPositions, zoom));
 				NetworkLayout.placeLabelsBottomRight(newPositions.keySet(), LABEL_GAP);
 			});
 		}, ex -> {
@@ -486,6 +488,21 @@ public class NetworkViewPresenter implements IDisplayTabPresenter {
 			entry.getKey().setTranslateX(entry.getValue().getX());
 			entry.getKey().setTranslateY(entry.getValue().getY());
 		}
+	}
+
+	/**
+	 * positions that were read at the given zoom factor, as they are at the present one. Zooming scales the node
+	 * positions about the origin and is not recorded for undo, so an edit that keeps positions for its undo may be
+	 * undone or redone at another zoom factor than the one it was made at
+	 */
+	private Map<LabeledNodeShape, Point2D> atPresentZoom(Map<LabeledNodeShape, Point2D> positions, double zoomFactor) {
+		var factor = view.getOptionZoomFactor() / zoomFactor;
+		if (factor == 1.0)
+			return positions;
+		var scaled = new LinkedHashMap<LabeledNodeShape, Point2D>();
+		for (var entry : positions.entrySet())
+			scaled.put(entry.getKey(), entry.getValue().multiply(factor));
+		return scaled;
 	}
 
 	public FindToolBar getFindToolBar() {

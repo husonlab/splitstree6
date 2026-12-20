@@ -99,10 +99,6 @@ public class SplitsViewPresenter implements IDisplayTabPresenter {
 
 	private final SetChangeListener<Taxon> selectionChangeListener;
 
-	private final Single<Double> oldZoom = new Single<>(null);
-
-	private final Object sync1 = new Object();
-
 	private final Object sync2 = new Object();
 
 	/**
@@ -314,23 +310,11 @@ public class SplitsViewPresenter implements IDisplayTabPresenter {
 			updateLengthDistortionInfo();
 		});
 
+		// zooming is not recorded for undo: it changes how the document is looked at, not the document, and anything
+		// on the undo stack marks the window as modified
 		view.optionZoomFactorProperty().addListener((v, o, n) -> {
 			var zoomFactor = n.doubleValue() / o.doubleValue();
 			if (zoomFactor > 0 && zoomFactor != 1.0) {
-				if (oldZoom.get() == null) {
-					oldZoom.set(o.doubleValue());
-				}
-				RunAfterAWhile.applyInFXThread(sync1, () -> {
-					if (oldZoom.isNotNull()) {
-						var factor = n.doubleValue() / oldZoom.get();
-						if (factor > 0 && factor != 1.0) {
-							view.getUndoManager().add("Zoom",
-									() -> ScaleUtils.scaleTranslate(controller.getScrollPane().getContent(), a -> a.getId() != null && a.getId().equals("graph-node"), 1.0 / factor, 1.0 / factor),
-									() -> ScaleUtils.scaleTranslate(controller.getScrollPane().getContent(), a -> a.getId() != null && a.getId().equals("graph-node"), factor, factor));
-							oldZoom.set(null);
-						}
-					}
-				});
 				ScaleUtils.scaleTranslate(controller.getScrollPane().getContent(), a -> a.getId() != null && a.getId().equals("graph-node"), zoomFactor, zoomFactor);
 			}
 		});

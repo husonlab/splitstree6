@@ -259,8 +259,8 @@ public class AlignmentViewPresenter implements IDisplayTabPresenter {
 
 		view.optionColorSchemeProperty().addListener(updateCanvasListener);
 		view.optionColorSchemeProperty().addListener((v, o, n) -> view.getUndoManager().add("color scheme", view.optionColorSchemeProperty(), o, n));
-		view.optionUnitWidthProperty().addListener((v, o, n) -> view.getUndoManager().add("column width", view.optionUnitWidthProperty(), o, n));
-		view.optionUnitHeightProperty().addListener((v, o, n) -> view.getUndoManager().add("row height", view.optionUnitHeightProperty(), o, n));
+		// column width and row height are the zoom of this view and are not recorded for undo: zooming changes how the
+		// document is looked at, not the document
 
 		MainWindowManager.useDarkThemeProperty().addListener(new WeakInvalidationListener(updateCanvasListener));
 
@@ -541,7 +541,7 @@ public class AlignmentViewPresenter implements IDisplayTabPresenter {
 
 		controller.getActivateSelectedSitesMenuItem().setOnAction(e -> {
 			var oldBits = view.getActiveSites();
-			var newBits = BitSetUtils.union(view.getActiveSites(), view.getActiveSites());
+			var newBits = BitSetUtils.union(view.getActiveSites(), view.getSelectedSites());
 			if (!oldBits.equals(newBits))
 				view.getUndoManager().doAndAdd("enable selected sites", () -> view.setActiveSites(oldBits), () -> view.setActiveSites(newBits));
 		});

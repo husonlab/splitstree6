@@ -35,6 +35,7 @@ import javafx.stage.Stage;
 import jloda.fx.icons.MaterialIcons;
 import jloda.fx.selection.SelectionModel;
 import jloda.fx.selection.SetSelectionModel;
+import jloda.fx.undo.UndoManager;
 import jloda.fx.util.BasicFX;
 import jloda.fx.util.MemoryUsage;
 import jloda.fx.util.ProgramProperties;
@@ -260,6 +261,27 @@ public class MainWindow implements IMainWindow {
 
 	public void setDirty(boolean dirty) {
 		this.dirty.set(dirty);
+	}
+
+	/**
+	 * marks this window as modified whenever a change is recorded with the given undo manager, or is undone or
+	 * redone. Emptying the undo manager does not mark the window: that is done after a document has been read, to
+	 * drop what restoring the saved options has put there
+	 *
+	 * @param undoManager the undo manager of a view of this window
+	 */
+	public void setDirtyOnEdit(UndoManager undoManager) {
+		// a change is recorded or redone: the undo stack grows
+		undoManager.undoStackSizeProperty().addListener((v, o, n) -> {
+			if (n.intValue() > o.intValue())
+				setDirty(true);
+		});
+		// a change is undone: the redo stack changes and is not empty. The value is read here because a property
+		// reports that it has changed only once, until someone reads it
+		undoManager.redoableProperty().addListener(e -> {
+			if (undoManager.isRedoable())
+				setDirty(true);
+		});
 	}
 
 	public String getName() {

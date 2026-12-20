@@ -140,11 +140,15 @@ public class AlignmentView implements IView {
 
 		setViewTab(viewTab);
 
-		undoManager.undoableProperty().addListener(e -> mainWindow.setDirty(true));
+		// this view does not mark the window as modified when a change is recorded with its undo manager: the view is
+		// not written to a document, so a change of the color scheme is not a change of the document. Enabling and
+		// disabling taxa and sites is one: that sets a filter and restarts the workflow, and a run of the workflow
+		// marks the window
 
 		inputTaxaNodeValid.addListener((v, o, n) -> {
 			if (n) {
 				setActiveTaxa(BitSetUtils.asBitSet(BitSetUtils.range(1, inputTaxaNode.get().getDataBlock().getNtax() + 1)));
+				undoManager.clear(); // what is recorded for undo are sets of the input taxa and sites that there were
 			}
 			selectedTaxa.set(new BitSet());
 		});
@@ -180,8 +184,33 @@ public class AlignmentView implements IView {
 					consensusSequence.set(null);
 					AService.run(inputCharacters::computeConsensusSequence, consensusSequence::set, e -> NotificationManager.showError("Consensus failed: " + e));
 				}
+				undoManager.clear(); // as for the input taxa; this also drops the color scheme just set for the type of data
 			}
 			setSelectedSites(new BitSet());
+		});
+
+		var ignoreActiveSitesUpdate = new Single<>(false);
+
+		// when the filter of the sites has run, show the sites that it has disabled as disabled, as is done above for
+		// the taxa. Without this, all sites are shown as enabled after a document has been opened, and the next change
+		// of the sites made here would write that to the filter
+		charactersTaxaFilterValid.addListener((v, o, n) -> {
+			if (n) {
+				var inputCharacters = getInputCharacters();
+				var charactersFilter = getCharactersTaxaFilter();
+				if (inputCharacters != null && charactersFilter != null) {
+					var bits = BitSetUtils.asBitSet(BitSetUtils.range(1, inputCharacters.getNchar() + 1));
+					for (var site : charactersFilter.getOptionDisabledCharacters()) {
+						bits.clear(site);
+					}
+					try {
+						ignoreActiveSitesUpdate.set(true);
+						setActiveSites(bits);
+					} finally {
+						ignoreActiveSitesUpdate.set(false);
+					}
+				}
+			}
 		});
 
 		var inTaxaSelection = new Single<>(false);
@@ -250,7 +279,7 @@ public class AlignmentView implements IView {
 		activeSites.addListener((v, o, n) -> {
 			var inputCharacters = getInputCharacters();
 			var charactersFilter = getCharactersTaxaFilter();
-			if (inputCharacters != null && charactersFilter != null) {
+			if (!ignoreActiveSitesUpdate.get() && inputCharacters != null && charactersFilter != null) {
 				var disable = new HashSet<Integer>();
 				for (var s = 1; s <= inputCharacters.getNchar(); s++) {
 					if (!n.get(s))
@@ -393,6 +422,16 @@ public class AlignmentView implements IView {
 	@Override
 	public UndoManager getUndoManager() {
 		return undoManager;
+	}
+
+	/**
+	 * enabling and disabling taxa and sites restarts the workflow, and would otherwise be gone from the undo manager
+	 * as soon as it has been done. What is recorded are sets of input taxa and of input sites, and a color scheme;
+	 * these remain valid until there is other input, and then the undo manager is emptied here
+	 */
+	@Override
+	public boolean isKeepUndoOnUpdate() {
+		return true;
 	}
 
 	@Override

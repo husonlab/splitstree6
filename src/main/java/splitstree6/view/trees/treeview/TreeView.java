@@ -186,7 +186,7 @@ public class TreeView implements IView {
 				setOptionTree(trees.size());
 		});
 
-		undoManager.undoableProperty().addListener(e -> mainWindow.setDirty(true));
+		mainWindow.setDirtyOnEdit(undoManager);
 		optionDiagramProperty().addListener(e -> mainWindow.setDirty(true));
 
 		InvalidationListener updateBreadCrumbs = e -> {

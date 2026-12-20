@@ -133,6 +133,9 @@ public class TreePagesView implements IView {
 		controller.getFormatVBox().getChildren().addAll(taxLabelFormatter, new TaxonMark(mainWindow, undoManager),
 				new Separator(Orientation.HORIZONTAL), edgeLabelFormat);
 
+		// after the format panes are set up: binding one to its option records the value that the option has
+		mainWindow.setDirtyOnEdit(undoManager);
+
 		viewTab.getAlgorithmBreadCrumbsToolBar().getInfoLabel().textProperty().bind(Bindings.createStringBinding(() -> {
 					if (mainWindow.getWorkingTaxa() == null)
 						return "";

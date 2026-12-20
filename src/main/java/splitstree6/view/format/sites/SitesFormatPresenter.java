@@ -60,6 +60,8 @@ public class SitesFormatPresenter {
 		sitesFormat.setOptionSitesStyle(SitesStyle.None);
 		sitesFormat.setOptionSitesStyle(style);
 
-		sitesFormat.optionSitesStyleProperty().addListener((v, o, n) -> undoManager.add("sites format", () -> sitesFormat.setOptionSitesStyle(o), () -> sitesFormat.setOptionSitesStyle(n)));
+		// recorded as a change of the property, so that nothing is recorded while the undo manager is told not to
+		// record (the default style that the network view sets when a document is opened) or is itself undoing
+		sitesFormat.optionSitesStyleProperty().addListener((v, o, n) -> undoManager.add("sites format", sitesFormat.optionSitesStyleProperty(), o, n));
 	}
 }

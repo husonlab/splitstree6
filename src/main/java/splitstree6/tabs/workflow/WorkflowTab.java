@@ -66,6 +66,9 @@ public class WorkflowTab extends Tab implements IDisplayTab {
 
 		presenter = new WorkflowTabPresenter(mainWindow, this);
 
+		// this undo manager is also the one of the workflow tree in the side bar and of the context menus of the nodes
+		mainWindow.setDirtyOnEdit(undoManager);
+
 		empty.bind(workflow.numberOfNodesProperty().isEqualTo(0));
 
 		setText("Workflow");

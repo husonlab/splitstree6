@@ -95,10 +95,7 @@ public class TanglegramViewPresenter implements IDisplayTabPresenter {
 		this.view = view;
 		controller = view.getController();
 
-		view.getUndoManager().undoableProperty().addListener((v, o, n) -> {
-			if (n)
-				mainWindow.setDirty(true);
-		});
+		mainWindow.setDirtyOnEdit(view.getUndoManager());
 
 		if (controller.getScrollPane().getContent() instanceof Pane pane) {
 			MultiTouchGestureMonitor.setup(controller.getScrollPane(), pane);
@@ -438,8 +435,7 @@ public class TanglegramViewPresenter implements IDisplayTabPresenter {
 		view.optionDiagram2Property().addListener((v, o, n) -> undoManager.add("diagram type 2", view.optionDiagram2Property(), o, n));
 		view.optionOrientationProperty().addListener((v, o, n) -> undoManager.add("layout orientation", view.optionOrientationProperty(), o, n));
 		view.optionFontScaleFactorProperty().addListener((v, o, n) -> undoManager.add("font size", view.optionFontScaleFactorProperty(), o, n));
-		view.optionHorizontalZoomFactorProperty().addListener((v, o, n) -> undoManager.add("horizontal zoom", view.optionHorizontalZoomFactorProperty(), o, n));
-		view.optionVerticalZoomFactorProperty().addListener((v, o, n) -> undoManager.add("vertical zoom", view.optionVerticalZoomFactorProperty(), o, n));
+		// zooming is not recorded for undo: it changes how the document is looked at, not the document
 		view.optionShowTreeNamesProperty().addListener((v, o, n) -> undoManager.add("show tree names", view.optionShowTreeNamesProperty(), o, n));
 		view.optionShowTreeInfoProperty().addListener((v, o, n) -> undoManager.add("show tree info", view.optionShowTreeInfoProperty(), o, n));
 

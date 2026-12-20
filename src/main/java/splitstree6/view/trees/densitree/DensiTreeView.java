@@ -167,7 +167,7 @@ public class DensiTreeView implements IView {
 			empty.set(trees.isEmpty());
 		});
 
-		undoManager.undoableProperty().addListener(e -> mainWindow.setDirty(true));
+		mainWindow.setDirtyOnEdit(undoManager);
 
 		optionDiagram.addListener(e -> mainWindow.setDirty(true));
 		optionOrientation.addListener(e -> mainWindow.setDirty(true));

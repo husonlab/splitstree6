@@ -54,6 +54,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.function.DoubleSupplier;
 import java.util.function.Function;
 
 /**
@@ -82,6 +83,8 @@ public class InteractionSetup {
 
 	private final NetworkGrid grid;
 
+	private final DoubleSupplier zoomFactor;
+
 	/**
 	 * constructor
 	 */
@@ -89,13 +92,14 @@ public class InteractionSetup {
 							Function<Integer, Taxon> idTaxonMap,
 							SelectionModel<Node> nodeSelectionModel,
 							SelectionModel<Edge> edgeSelectionModel,
-							SelectionModel<Taxon> taxonSelectionModel, NetworkGrid grid) {
+							SelectionModel<Taxon> taxonSelectionModel, NetworkGrid grid, DoubleSupplier zoomFactor) {
 		this.stage = stage;
 		this.edits = edits;
 		this.undoManager = undoManager;
 		this.nodeSelectionModel = nodeSelectionModel;
 		this.edgeSelectionModel = edgeSelectionModel;
 		this.grid = grid;
+		this.zoomFactor = zoomFactor;
 
 		this.taxonSelectionModel = taxonSelectionModel;
 
@@ -325,17 +329,22 @@ public class InteractionSetup {
 					var dx = shape.getTranslateX() - startPositions.get(shape).getX();
 					var dy = shape.getTranslateY() - startPositions.get(shape).getY();
 					if (dx != 0 || dy != 0) {
+						// zooming is not recorded for undo and scales the node positions about the origin, so a move
+						// that is undone or redone after a zoom is one of the distance scaled likewise
+						var zoom = zoomFactor.getAsDouble();
 						undoManager.add("move nodes",
 								() -> {
+									var factor = zoomFactor.getAsDouble() / zoom;
 									for (var one : moved) {
-										one.setTranslateX(one.getTranslateX() - dx);
-										one.setTranslateY(one.getTranslateY() - dy);
+										one.setTranslateX(one.getTranslateX() - factor * dx);
+										one.setTranslateY(one.getTranslateY() - factor * dy);
 									}
 								},
 								() -> {
+									var factor = zoomFactor.getAsDouble() / zoom;
 									for (var one : moved) {
-										one.setTranslateX(one.getTranslateX() + dx);
-										one.setTranslateY(one.getTranslateY() + dy);
+										one.setTranslateX(one.getTranslateX() + factor * dx);
+										one.setTranslateY(one.getTranslateY() + factor * dy);
 									}
 								});
 					}

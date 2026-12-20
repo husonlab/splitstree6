@@ -52,7 +52,7 @@ public class ViewBlock extends DataBlock {
 
 	{
 		validListener = (v, o, n) -> {
-			if (n && getView() != null)
+			if (n && getView() != null && !getView().isKeepUndoOnUpdate())
 				getView().getUndoManager().clear();
 		};
 	}

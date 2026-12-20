@@ -28,8 +28,6 @@ import jloda.fx.workflow.WorkflowNode;
 import splitstree6.workflow.Workflow;
 
 import java.util.HashSet;
-import java.util.Objects;
-import java.util.stream.Collectors;
 
 abstract public class WorkflowNodeItem extends Pane {
 	static private double mouseDownX;
@@ -105,13 +103,8 @@ abstract public class WorkflowNodeItem extends Pane {
 		});
 		setOnMouseReleased(e -> {
 			if (!e.isStillSincePress() && selectionModel.isSelected(getWorkflowNode())) {
-				var deltaX = e.getScreenX() - mouseDownX;
-				var deltaY = e.getScreenY() - mouseDownY;
-				var items = selectionModel.getSelectedItems().stream()
-						.map(nodeItemMap::get).filter(Objects::nonNull).collect(Collectors.toList());
-				workflowTab.getUndoManager().add("move",
-						() -> items.forEach(item -> item.move(-deltaX, -deltaY)),
-						() -> items.forEach(item -> item.move(deltaX, deltaY)));
+				// a move is not recorded for undo: where a node is drawn is not saved with a document, so, like zooming,
+				// moving one changes how the document is looked at, not the document
 				e.consume();
 			}
 		});

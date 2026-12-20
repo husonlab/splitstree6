@@ -269,12 +269,12 @@ public class TreePagesViewPresenter implements IDisplayTabPresenter {
 
 		var undoManager = view.getUndoManager();
 		rowsAndCols.addListener((v, o, n) -> undoManager.add("grid dimensions", rowsAndCols, o, n));
-		view.pageNumberProperty().addListener((c, o, n) -> undoManager.add("page", view.pageNumberProperty(), o, n));
+		// turning a page is not recorded for undo: like zooming, it changes how the document is looked at, not the document
 		view.optionDiagramProperty().addListener((v, o, n) -> undoManager.add("diagram type", view.optionDiagramProperty(), o, n));
 		view.optionOrientationProperty().addListener((v, o, n) -> undoManager.add("layout orientation", view.optionOrientationProperty(), o, n));
 		view.optionTreeLabelsProperty().addListener((v, o, n) -> undoManager.add("show tree names", view.optionTreeLabelsProperty(), o, n));
 		view.optionFontScaleFactorProperty().addListener((v, o, n) -> undoManager.add("font size", view.optionFontScaleFactorProperty(), o, n));
-		view.optionZoomFactorProperty().addListener((v, o, n) -> undoManager.add("zoom", view.optionZoomFactorProperty(), o, n));
+		// zooming is not recorded for undo: it changes how the document is looked at, not the document
 
 		view.viewTabProperty().addListener((v, o, n) -> {
 			if (n != null) {
@@ -325,6 +325,11 @@ public class TreePagesViewPresenter implements IDisplayTabPresenter {
 		mainWindow.getController().getIncreaseFontSizeMenuItem().disableProperty().bind(view.emptyProperty());
 		mainWindow.getController().getDecreaseFontSizeMenuItem().setOnAction(e -> view.setOptionFontScaleFactor((1.0 / 1.2) * view.getOptionFontScaleFactor()));
 		mainWindow.getController().getDecreaseFontSizeMenuItem().disableProperty().bind(view.emptyProperty());
+
+		mainController.getZoomInMenuItem().setOnAction(controller.getZoomInButton().getOnAction());
+		mainController.getZoomInMenuItem().disableProperty().bind(controller.getZoomInButton().disableProperty());
+		mainController.getZoomOutMenuItem().setOnAction(controller.getZoomOutButton().getOnAction());
+		mainController.getZoomOutMenuItem().disableProperty().bind(controller.getZoomOutButton().disableProperty());
 
 		mainController.getLayoutLabelsMenuItem().setOnAction(e -> treePageFactory.get().updateLabelLayout(LayoutOrientation.valueOf(view.getOptionOrientation())));
 		mainController.getLayoutLabelsMenuItem().disableProperty().bind(view.emptyProperty().or(view.optionDiagramProperty().isNotEqualTo(TreeDiagramType.RadialPhylogram)));
