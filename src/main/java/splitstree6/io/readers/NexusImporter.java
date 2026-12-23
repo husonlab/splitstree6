@@ -168,7 +168,7 @@ public class NexusImporter {
 				taxaBlock.setSetsBlock(block);
 			}
 		} finally {
-			taxaBlock.setComments(comments.get());
+			taxaBlock.setComments(NoteCoding.decode(comments.get()));
 			np.setCollectAllCommentsWithExclamationMark(false);
 			np.setEchoCommentsWithExclamationMark(false);
 		}

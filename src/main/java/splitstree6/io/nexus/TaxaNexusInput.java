@@ -137,7 +137,7 @@ public class TaxaNexusInput extends NexusIOBase {
 	}
 
 	public static void captureComments(NexusStreamParser np, TaxaBlock taxaBlock) {
-		var comments = np.popComments();
+		var comments = NoteCoding.decode(np.popComments());
 		if (comments != null) {
 			if (taxaBlock.getComments() == null)
 				taxaBlock.setComments(comments);

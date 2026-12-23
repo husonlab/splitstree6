@@ -62,7 +62,7 @@ public class TaxaNexusOutput extends NexusIOBase {
 
 	public static void writeComments(Writer w, TaxaBlock taxaBlock) throws IOException {
 		if (taxaBlock.getComments() != null) {
-			w.write("\n[!" + taxaBlock.getComments() + "]\n");
+			w.write("\n[!" + NoteCoding.encode(taxaBlock.getComments()) + "]\n");
 		}
 	}
 }

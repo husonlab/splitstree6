@@ -35,6 +35,7 @@ import splitstree6.algorithms.taxa.taxa2taxa.TaxaFilter;
 import splitstree6.data.*;
 import splitstree6.io.nexus.AlgorithmNexusInput;
 import splitstree6.io.nexus.NexusExporter;
+import splitstree6.io.nexus.NoteCoding;
 import splitstree6.io.nexus.SplitsTree6NexusInput;
 import splitstree6.io.nexus.TaxaNexusInput;
 import splitstree6.main.AppProfile;
@@ -191,7 +192,7 @@ public class WorkflowNexusInput {
 	 * input a work flow from a reader
 	 */
 	public static void input(ProgressListener progress, Workflow workflow, Reader reader) throws IOException {
-		try (NexusStreamParser np = new NexusStreamParser(reader)) {
+		try (NexusStreamParser np = new NexusStreamParser(NoteCoding.repairNote(reader))) {
 			np.setCollectAllComments(false);
 			np.setCollectAllCommentsWithExclamationMark(true);
 			np.matchIgnoreCase("#nexus");
