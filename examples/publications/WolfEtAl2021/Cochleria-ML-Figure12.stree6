@@ -1,25 +1,33 @@
 #nexus [SplitsTree6]
 
 BEGIN SPLITSTREE6;
-DIMENSIONS nDataNodes=7 nAlgorithms=4;
-PROGRAM version='SplitsTree6 Community Edition';
-WORKFLOW creationDate='1652091232946'; [Mon May 09 12:13:52 CEST 2022]
+DIMENSIONS nDataNodes=6 nAlgorithms=4;
+PROGRAM version='SplitsTree (version dev) - License GPL v3';
+WORKFLOW creationDate='1797991897976'; [Wed Dec 23 11:11:37 JST 2026]
 END; [SPLITSTREE6]
 
+[!Wolf, Eva and Gaquerel, Emmanuel and Scharmann, Mathias and Yant, Levi and Koch, Marcus A and Kliebenstein, Daniel J and Wittkopp, Patricia J and Lovell, John T,
+Evolutionary footprints of a cold relic in a rapidly warming world,
+eLife 2021;10:e71572 DOI: 10.7554/eLife.71572.&#10;]
+
 [
+Input:
+Wolf, Eva and Gaquerel, Emmanuel and Scharmann, Mathias and Yant, Levi and Koch, Marcus A and Kliebenstein, Daniel J and Wittkopp, Patricia J and Lovell, John T,
+Evolutionary footprints of a cold relic in a rapidly warming world,
+eLife 2021;10:e71572 DOI: 10.7554/eLife.71572.
+
 Methods:
-Analysis was performed using SplitsTree6 6.0.0_alpha (Huson and Bryant 2006).
+Analysis was performed using SplitsTree (version dev)  (Huson and Bryant 2024 ; DH Huson and D. Bryant, The SplitsTree App: interactive analysis and visualization using phylogenetic trees and networks. Nature Methods 21(10):1773-1774 2024.).
 The original input consisted of 63 taxa and one tree.
-A Reroot Or Ladderize Trees (default options, except OutGroupTaxa=(Ljava.lang.String;@5f8e25c, Ladderize=Up) was applied so as to be The Reroot Or Ladderize Trees algorithm.
-The Show Trees method was used (default options) so as to obtain a Tree View visualization (Dress & Huson 2004).
+The Show Trees method was used (default options) so as to obtain a Tree View visualization.
 
 References:
-Dress & Huson 2004: A.W.M. Dress and D.H. Huson, Constructing splits graphs, IEEE/ACM Transactions on Computational Biology and Bioinformatics 1(3):109-115, 2004.
-Huson and Bryant 2006: D.H. Huson and D. Bryant. Application of phylogenetic networks in evolutionary studies. Molecular Biology and Evolution, 23:254–267, 2006.
+Huson and Bryant 2024: DH Huson and D. Bryant, The SplitsTree App: interactive analysis and visualization using phylogenetic trees and networks. Nature Methods 21(10):1773-1774 2024.
 ]
 
 BEGIN TAXA;
 TITLE 'Input Taxa';
+LINK ALGORITHM = 'Input Data Loader';
 DIMENSIONS ntax=63;
 TAXLABELS
 	[1] 'Caes_0741'
@@ -154,81 +162,9 @@ DISPLAYLABELS
 [TAXINFO;]
 END; [TAXA]
 
-BEGIN TRAITS;
-TITLE 'Input Traits';
-DIMENSIONS [nTax=63] nTraits=1;
-FORMAT labels=yes missing=? separator=Comma;
-TRAITLABELS
- 'Lineage';
-MATRIX
-[1] 'Caes_0741'   'Central European diploids'
-[2] 'Cpyr_1053'   'Central European diploids'
-[3] 'Cpyr_0021'   'Central European diploids'
-[4] 'Cang_1157'   'Inland/coastal octoploids'
-[5] 'Cpol_1016'   'Inland hexaploids'
-[6] 'Cbor_1063'   'Inland/coastal octoploids'
-[7] 'Cbor_1015'   'Inland/coastal octoploids'
-[8] 'Ctat_1290'   'Inland hexaploids'
-[9] 'Ctat_1306'   'Inland hexaploids'
-[10] 'Cang_1023'   'Inland/coastal octoploids'
-[11] 'Ctri_1288'   'C. tridactylites'
-[12] 'Ctri_1287'   'C. tridactylites'
-[13] 'Ctri_1370'   'C. tridactylites'
-[14] 'Ctri_1371'   'C. tridactylites'
-[15] 'Cdan_0654'   'C. danica'
-[16] 'Imega_1776'  'Outgroup'
-[17] 'Cdan_1778'   'C. danica'
-[18] 'Cdan_1067'   'C. danica'
-[19] 'Cdan_1766'   'C. danica'
-[20] 'Cdan_1261'   'C. danica'
-[21] 'Coff_1073'   'European tetraploids'
-[22] 'Coff_1024'   'European tetraploids'
-[23] 'Coff_1364'   'Arctic diploids'
-[24] 'Coff_1365'   'Arctic diploids'
-[25] 'Cses_1286'   'Arctic diploids'
-[26] 'Cses_1285'   'Arctic diploids'
-[27] 'Coff_1357'   'Arctic diploids'
-[28] 'Coff_1367'   'Arctic diploids'
-[29] 'Coff_1366'   'Arctic diploids'
-[30] 'Cgro_1038'   'Arctic diploids'
-[31] 'Cgro_0474'   'Arctic diploids'
-[32] 'Cgro_1764'   'Arctic diploids'
-[33] 'Cisla_1765'  'Arctic diploids'
-[34] 'Cisla_1233'  'Arctic diploids'
-[35] 'Cscot_1009'  'European tetraploids'
-[36] 'Cscot_0963'  'European tetraploids'
-[37] 'Cmica_0979'  'European tetraploids'
-[38] 'Calp_0828'   'European tetraploids'
-[39] 'Cmica_0983'  'European tetraploids'
-[40] 'Coff_1012'   'European tetraploids'
-[41] 'Calp_1127'   'European tetraploids'
-[42] 'Calp_0165'   'European tetraploids'
-[43] 'Cbav_1207'   'Inland hexaploids'
-[44] 'Cbav_1208'   'Inland hexaploids'
-[45] 'Cmac_1022'   'Central European diploids'
-[46] 'Cexc_0297'   'Central European diploids'
-[47] 'Cexc_1253'   'Central European diploids'
-[48] 'Cpyr_0310'   'Central European diploids'
-[49] 'Cpyr_1537'   'Central European diploids'
-[50] 'Cpyr_0396'   'Central European diploids'
-[51] 'Cpyr_0456'   'Central European diploids'
-[52] 'Cpyr_1058'   'Central European diploids'
-[53] 'Cpyr_0106'   'Central European diploids'
-[54] 'Cpyr_0506'   'Central European diploids'
-[55] 'Cpyr_0560'   'Central European diploids'
-[56] 'Cpyr_0198'   'Central European diploids'
-[57] 'Cpyr_0252a'  'Central European diploids'
-[58] 'Cpyr_0260'   'Central European diploids'
-[59] 'Cpyr_0699'   'Central European diploids'
-[60] 'Cpyr_1442'   'Central European diploids'
-[61] 'Calp_0759'   'Central European diploids'
-[62] 'Cpyr_1552'   'Central European diploids'
-[63] 'Cpyr_1211'   'Central European diploids'
-;
-END; [TRAITS]
-
 BEGIN ALGORITHM;
 TITLE 'Taxa Filter';
+LINK ALGORITHM = 'Input Data Loader';
 NAME 'Taxa Filter';
 OPTIONS
 ;
@@ -371,87 +307,13 @@ DISPLAYLABELS
 [TAXINFO;]
 END; [TAXA]
 
-BEGIN TRAITS;
-TITLE 'Working Traits';
-LINK ALGORITHM = 'Taxa Filter';
-DIMENSIONS [nTax=63] nTraits=1;
-FORMAT labels=yes missing=? separator=Comma;
-TRAITLABELS
- 'Lineage';
-MATRIX
-[1] 'Caes_0741'   'Central European diploids'
-[2] 'Cpyr_1053'   'Central European diploids'
-[3] 'Cpyr_0021'   'Central European diploids'
-[4] 'Cang_1157'   'Inland/coastal octoploids'
-[5] 'Cpol_1016'   'Inland hexaploids'
-[6] 'Cbor_1063'   'Inland/coastal octoploids'
-[7] 'Cbor_1015'   'Inland/coastal octoploids'
-[8] 'Ctat_1290'   'Inland hexaploids'
-[9] 'Ctat_1306'   'Inland hexaploids'
-[10] 'Cang_1023'   'Inland/coastal octoploids'
-[11] 'Ctri_1288'   'C. tridactylites'
-[12] 'Ctri_1287'   'C. tridactylites'
-[13] 'Ctri_1370'   'C. tridactylites'
-[14] 'Ctri_1371'   'C. tridactylites'
-[15] 'Cdan_0654'   'C. danica'
-[16] 'Imega_1776'  'Outgroup'
-[17] 'Cdan_1778'   'C. danica'
-[18] 'Cdan_1067'   'C. danica'
-[19] 'Cdan_1766'   'C. danica'
-[20] 'Cdan_1261'   'C. danica'
-[21] 'Coff_1073'   'European tetraploids'
-[22] 'Coff_1024'   'European tetraploids'
-[23] 'Coff_1364'   'Arctic diploids'
-[24] 'Coff_1365'   'Arctic diploids'
-[25] 'Cses_1286'   'Arctic diploids'
-[26] 'Cses_1285'   'Arctic diploids'
-[27] 'Coff_1357'   'Arctic diploids'
-[28] 'Coff_1367'   'Arctic diploids'
-[29] 'Coff_1366'   'Arctic diploids'
-[30] 'Cgro_1038'   'Arctic diploids'
-[31] 'Cgro_0474'   'Arctic diploids'
-[32] 'Cgro_1764'   'Arctic diploids'
-[33] 'Cisla_1765'  'Arctic diploids'
-[34] 'Cisla_1233'  'Arctic diploids'
-[35] 'Cscot_1009'  'European tetraploids'
-[36] 'Cscot_0963'  'European tetraploids'
-[37] 'Cmica_0979'  'European tetraploids'
-[38] 'Calp_0828'   'European tetraploids'
-[39] 'Cmica_0983'  'European tetraploids'
-[40] 'Coff_1012'   'European tetraploids'
-[41] 'Calp_1127'   'European tetraploids'
-[42] 'Calp_0165'   'European tetraploids'
-[43] 'Cbav_1207'   'Inland hexaploids'
-[44] 'Cbav_1208'   'Inland hexaploids'
-[45] 'Cmac_1022'   'Central European diploids'
-[46] 'Cexc_0297'   'Central European diploids'
-[47] 'Cexc_1253'   'Central European diploids'
-[48] 'Cpyr_0310'   'Central European diploids'
-[49] 'Cpyr_1537'   'Central European diploids'
-[50] 'Cpyr_0396'   'Central European diploids'
-[51] 'Cpyr_0456'   'Central European diploids'
-[52] 'Cpyr_1058'   'Central European diploids'
-[53] 'Cpyr_0106'   'Central European diploids'
-[54] 'Cpyr_0506'   'Central European diploids'
-[55] 'Cpyr_0560'   'Central European diploids'
-[56] 'Cpyr_0198'   'Central European diploids'
-[57] 'Cpyr_0252a'  'Central European diploids'
-[58] 'Cpyr_0260'   'Central European diploids'
-[59] 'Cpyr_0699'   'Central European diploids'
-[60] 'Cpyr_1442'   'Central European diploids'
-[61] 'Calp_0759'   'Central European diploids'
-[62] 'Cpyr_1552'   'Central European diploids'
-[63] 'Cpyr_1211'   'Central European diploids'
-;
-END; [TRAITS]
-
 BEGIN TREES;
 TITLE 'Input Trees';
-LINK ALGORITHM = 'Taxa Filter';
+LINK ALGORITHM = 'Input Data Loader';
 [Number of trees: 1]
 PROPERTIES partialTrees=no rooted=yes;
 [TREES]
-		[1] tree 'tree-1'=[&R] (Caes_0741:0.04896057,((Cpyr_1053:0.05482415,Cpyr_0021:0.03629949)100:0.01358644,(((((Cang_1157:0.01487553,((Cpol_1016:0.01663048,((Cbor_1063:0.00141675,Cbor_1015:0.00209635)100:0.03779877,(Ctat_1290:0.00293179,Ctat_1306:0.00303448)100:0.00791413)100:0.00725983)100:0.02287275,(Cang_1023:0.00487015,((Ctri_1288:0.00298199,(Ctri_1287:0.00446529,(Ctri_1370:0.00426814,Ctri_1371:0.00707267)100:0.00477447)100:0.00506051)100:0.06031182,(Cdan_0654:0.00207921,(Imega_1776:0.85282632,(Cdan_1778:0.01049801,(Cdan_1067:0.01395358,(Cdan_1766:0.00386959,Cdan_1261:0.0040618)100:0.00635483)100:0.00347191)100:0.04885734)100:0.03466442)100:0.01167145)100:0.01521777)93:0.00575513)100:0.01081016)96:0.00641354,(Coff_1073:0.00998413,((Coff_1024:0.01654222,((((((((Coff_1364:0.00079763,Coff_1365:0.00108339)100:0.00108072,(Cses_1286:0.00030284,Cses_1285:0.00044027)100:0.00302436)100:0.02183107,Coff_1357:0.0071793)100:0.01215982,(Coff_1367:0.00006076,Coff_1366:0.00008956)100:0.01613144)100:0.01079499,Cgro_1038:0.01859245)100:0.0085897,Cgro_0474:0.01805119)100:0.02032741,Cgro_1764:0.02353517)100:0.03073795,(Cisla_1765:0.05949275,Cisla_1233:0.03077007)100:0.02692087)100:0.03172642)100:0.01389444,(Cscot_1009:0.01770378,Cscot_0963:0.00952952)90:0.00893472)42:0.00692758)88:0.00658584)90:0.00745919,((Cmica_0979:0.01545723,(Calp_0828:0.0149373,(Cmica_0983:0.01765751,Coff_1012:0.00573144)92:0.00406438)88:0.0049192)100:0.00619719,Calp_1127:0.00959488)97:0.00691159)100:0.00735933,Calp_0165:0.01568892)85:0.0050752,(((Cbav_1207:0.01802038,Cbav_1208:0.01575392)100:0.01200439,((((Cmac_1022:0.04083079,(Cexc_0297:0.05107842,Cexc_1253:0.02631106)100:0.01668097)94:0.00789081,(Cpyr_0310:0.04313907,(Cpyr_1537:0.03380815,Cpyr_0396:0.03213981)100:0.02287665)94:0.0096174)100:0.0116264,(Cpyr_0456:0.04257802,Cpyr_1058:0.03223799)100:0.01857279)100:0.00843832,(((Cpyr_0106:0.05844225,Cpyr_0506:0.05293838)43:0.01074008,(Cpyr_0560:0.04197521,Cpyr_0198:0.05468849)72:0.0111133)71:0.0064134,(Cpyr_0252a:0.03693387,Cpyr_0260:0.05007146)71:0.00956053)89:0.00669846)80:0.00629832)100:0.01666846,((Cpyr_0699:0.01822489,Cpyr_1442:0.02002899)100:0.01347712,(Calp_0759:0.02880767,Cpyr_1552:0.0194085)100:0.01311655)100:0.01255144)86:0.00629228)86:0.00684088)100:0.0267275,Cpyr_1211:0.05505372);
+		[1] tree 'tree-1'=[&R] (Caes_0741:0.04896057,((Cpyr_1053:0.05482415,Cpyr_0021:0.03629949):0.01358644:100,(((((Cang_1157:0.01487553,((Cpol_1016:0.01663048,((Cbor_1063:0.00141675,Cbor_1015:0.00209635):0.03779877:100,(Ctat_1290:0.00293179,Ctat_1306:0.00303448):0.00791413:100):0.00725983:100):0.02287275:100,(Cang_1023:0.00487015,((Ctri_1288:0.00298199,(Ctri_1287:0.00446529,(Ctri_1370:0.00426814,Ctri_1371:0.00707267):0.00477447:100):0.00506051:100):0.06031182:100,(Cdan_0654:0.00207921,(Imega_1776:0.85282632,(Cdan_1778:0.01049801,(Cdan_1067:0.01395358,(Cdan_1766:0.00386959,Cdan_1261:0.0040618):0.00635483:100):0.00347191:100):0.04885734:100):0.03466442:100):0.01167145:100):0.01521777:100):0.00575513:93):0.01081016:100):0.00641354:96,(Coff_1073:0.00998413,((Coff_1024:0.01654222,((((((((Coff_1364:0.00079763,Coff_1365:0.00108339):0.00108072:100,(Cses_1286:0.00030284,Cses_1285:0.00044027):0.00302436:100):0.02183107:100,Coff_1357:0.0071793):0.01215982:100,(Coff_1367:0.00006076,Coff_1366:0.00008956):0.01613144:100):0.01079499:100,Cgro_1038:0.01859245):0.0085897:100,Cgro_0474:0.01805119):0.02032741:100,Cgro_1764:0.02353517):0.03073795:100,(Cisla_1765:0.05949275,Cisla_1233:0.03077007):0.02692087:100):0.03172642:100):0.01389444:100,(Cscot_1009:0.01770378,Cscot_0963:0.00952952):0.00893472:90):0.00692758:42):0.00658584:88):0.00745919:90,((Cmica_0979:0.01545723,(Calp_0828:0.0149373,(Cmica_0983:0.01765751,Coff_1012:0.00573144):0.00406438:92):0.0049192:88):0.00619719:100,Calp_1127:0.00959488):0.00691159:97):0.00735933:100,Calp_0165:0.01568892):0.0050752:85,(((Cbav_1207:0.01802038,Cbav_1208:0.01575392):0.01200439:100,((((Cmac_1022:0.04083079,(Cexc_0297:0.05107842,Cexc_1253:0.02631106):0.01668097:100):0.00789081:94,(Cpyr_0310:0.04313907,(Cpyr_1537:0.03380815,Cpyr_0396:0.03213981):0.02287665:100):0.0096174:94):0.0116264:100,(Cpyr_0456:0.04257802,Cpyr_1058:0.03223799):0.01857279:100):0.00843832:100,(((Cpyr_0106:0.05844225,Cpyr_0506:0.05293838):0.01074008:43,(Cpyr_0560:0.04197521,Cpyr_0198:0.05468849):0.0111133:72):0.0064134:71,(Cpyr_0252a:0.03693387,Cpyr_0260:0.05007146):0.00956053:71):0.00669846:89):0.00629832:80):0.01666846:100,((Cpyr_0699:0.01822489,Cpyr_1442:0.02002899):0.01347712:100,(Calp_0759:0.02880767,Cpyr_1552:0.0194085):0.01311655:100):0.01255144:100):0.00629228:86):0.00684088:86):0.0267275:100,Cpyr_1211:0.05505372);
 END; [TREES]
 
 BEGIN ALGORITHM;
@@ -531,96 +393,12 @@ TRANSLATE
 	63 'Cpyr_1211',
 ;
 [TREES]
-		[1] tree 'tree-1'=[&R] (1:0.04896057,((2:0.05482415,3:0.03629949)100:0.01358644,(((((4:0.01487553,((5:0.01663048,((6:0.00141675,7:0.00209635)100:0.03779877,(8:0.00293179,9:0.00303448)100:0.00791413)100:0.00725983)100:0.02287275,(10:0.00487015,((11:0.00298199,(12:0.00446529,(13:0.00426814,14:0.00707267)100:0.00477447)100:0.00506051)100:0.06031182,(15:0.00207921,(16:0.85282632,(17:0.01049801,(18:0.01395358,(19:0.00386959,20:0.0040618)100:0.00635483)100:0.00347191)100:0.04885734)100:0.03466442)100:0.01167145)100:0.01521777)93:0.00575513)100:0.01081016)96:0.00641354,(21:0.00998413,((22:0.01654222,((((((((23:0.00079763,24:0.00108339)100:0.00108072,(25:0.00030284,26:0.00044027)100:0.00302436)100:0.02183107,27:0.0071793)100:0.01215982,(28:0.00006076,29:0.00008956)100:0.01613144)100:0.01079499,30:0.01859245)100:0.0085897,31:0.01805119)100:0.02032741,32:0.02353517)100:0.03073795,(33:0.05949275,34:0.03077007)100:0.02692087)100:0.03172642)100:0.01389444,(35:0.01770378,36:0.00952952)90:0.00893472)42:0.00692758)88:0.00658584)90:0.00745919,((37:0.01545723,(38:0.0149373,(39:0.01765751,40:0.00573144)92:0.00406438)88:0.0049192)100:0.00619719,41:0.00959488)97:0.00691159)100:0.00735933,42:0.01568892)85:0.0050752,(((43:0.01802038,44:0.01575392)100:0.01200439,((((45:0.04083079,(46:0.05107842,47:0.02631106)100:0.01668097)94:0.00789081,(48:0.04313907,(49:0.03380815,50:0.03213981)100:0.02287665)94:0.0096174)100:0.0116264,(51:0.04257802,52:0.03223799)100:0.01857279)100:0.00843832,(((53:0.05844225,54:0.05293838)43:0.01074008,(55:0.04197521,56:0.05468849)72:0.0111133)71:0.0064134,(57:0.03693387,58:0.05007146)71:0.00956053)89:0.00669846)80:0.00629832)100:0.01666846,((59:0.01822489,60:0.02002899)100:0.01347712,(61:0.02880767,62:0.0194085)100:0.01311655)100:0.01255144)86:0.00629228)86:0.00684088)100:0.0267275,63:0.05505372);
+		[1] tree 'tree-1'=[&R] (1:0.04896057,((2:0.05482415,3:0.03629949):0.01358644:100,(((((4:0.01487553,((5:0.01663048,((6:0.00141675,7:0.00209635):0.03779877:100,(8:0.00293179,9:0.00303448):0.00791413:100):0.00725983:100):0.02287275:100,(10:0.00487015,((11:0.00298199,(12:0.00446529,(13:0.00426814,14:0.00707267):0.00477447:100):0.00506051:100):0.06031182:100,(15:0.00207921,(16:0.85282632,(17:0.01049801,(18:0.01395358,(19:0.00386959,20:0.0040618):0.00635483:100):0.00347191:100):0.04885734:100):0.03466442:100):0.01167145:100):0.01521777:100):0.00575513:93):0.01081016:100):0.00641354:96,(21:0.00998413,((22:0.01654222,((((((((23:0.00079763,24:0.00108339):0.00108072:100,(25:0.00030284,26:0.00044027):0.00302436:100):0.02183107:100,27:0.0071793):0.01215982:100,(28:0.00006076,29:0.00008956):0.01613144:100):0.01079499:100,30:0.01859245):0.0085897:100,31:0.01805119):0.02032741:100,32:0.02353517):0.03073795:100,(33:0.05949275,34:0.03077007):0.02692087:100):0.03172642:100):0.01389444:100,(35:0.01770378,36:0.00952952):0.00893472:90):0.00692758:42):0.00658584:88):0.00745919:90,((37:0.01545723,(38:0.0149373,(39:0.01765751,40:0.00573144):0.00406438:92):0.0049192:88):0.00619719:100,41:0.00959488):0.00691159:97):0.00735933:100,42:0.01568892):0.0050752:85,(((43:0.01802038,44:0.01575392):0.01200439:100,((((45:0.04083079,(46:0.05107842,47:0.02631106):0.01668097:100):0.00789081:94,(48:0.04313907,(49:0.03380815,50:0.03213981):0.02287665:100):0.0096174:94):0.0116264:100,(51:0.04257802,52:0.03223799):0.01857279:100):0.00843832:100,(((53:0.05844225,54:0.05293838):0.01074008:43,(55:0.04197521,56:0.05468849):0.0111133:72):0.0064134:71,(57:0.03693387,58:0.05007146):0.00956053:71):0.00669846:89):0.00629832:80):0.01666846:100,((59:0.01822489,60:0.02002899):0.01347712:100,(61:0.02880767,62:0.0194085):0.01311655:100):0.01255144:100):0.00629228:86):0.00684088:86):0.0267275:100,63:0.05505372);
 END; [TREES]
 
 BEGIN ALGORITHM;
-TITLE 'Reroot Or Ladderize Trees';
+TITLE 'Show Trees';
 LINK TREES = 'Working Trees';
-NAME 'Reroot Or Ladderize Trees';
-OPTIONS
-	RootBy = 'MidPoint',
-	Ladderize = 'Up',
-	HasBranchSupportValues = 'false';
-END; [ALGORITHM]
-
-BEGIN TREES;
-TITLE 'Trees';
-LINK ALGORITHM = 'Reroot Or Ladderize Trees';
-[Number of trees: 1]
-PROPERTIES partialTrees=no rooted=yes;
-TRANSLATE
-	1 'Caes_0741',
-	2 'Cpyr_1053',
-	3 'Cpyr_0021',
-	4 'Cang_1157',
-	5 'Cpol_1016',
-	6 'Cbor_1063',
-	7 'Cbor_1015',
-	8 'Ctat_1290',
-	9 'Ctat_1306',
-	10 'Cang_1023',
-	11 'Ctri_1288',
-	12 'Ctri_1287',
-	13 'Ctri_1370',
-	14 'Ctri_1371',
-	15 'Cdan_0654',
-	16 'Imega_1776',
-	17 'Cdan_1778',
-	18 'Cdan_1067',
-	19 'Cdan_1766',
-	20 'Cdan_1261',
-	21 'Coff_1073',
-	22 'Coff_1024',
-	23 'Coff_1364',
-	24 'Coff_1365',
-	25 'Cses_1286',
-	26 'Cses_1285',
-	27 'Coff_1357',
-	28 'Coff_1367',
-	29 'Coff_1366',
-	30 'Cgro_1038',
-	31 'Cgro_0474',
-	32 'Cgro_1764',
-	33 'Cisla_1765',
-	34 'Cisla_1233',
-	35 'Cscot_1009',
-	36 'Cscot_0963',
-	37 'Cmica_0979',
-	38 'Calp_0828',
-	39 'Cmica_0983',
-	40 'Coff_1012',
-	41 'Calp_1127',
-	42 'Calp_0165',
-	43 'Cbav_1207',
-	44 'Cbav_1208',
-	45 'Cmac_1022',
-	46 'Cexc_0297',
-	47 'Cexc_1253',
-	48 'Cpyr_0310',
-	49 'Cpyr_1537',
-	50 'Cpyr_0396',
-	51 'Cpyr_0456',
-	52 'Cpyr_1058',
-	53 'Cpyr_0106',
-	54 'Cpyr_0506',
-	55 'Cpyr_0560',
-	56 'Cpyr_0198',
-	57 'Cpyr_0252a',
-	58 'Cpyr_0260',
-	59 'Cpyr_0699',
-	60 'Cpyr_1442',
-	61 'Calp_0759',
-	62 'Cpyr_1552',
-	63 'Cpyr_1211',
-;
-[TREES]
-		[1] tree 'tree-1'=[&R] (((((((((((((((((((23:0.00079763,24:0.00108339)100:0.00108072,(25:0.00030284,26:0.00044027)100:0.00302436)100:0.02183107,27:0.0071793)100:0.01215982,(28:0.00006076,29:0.00008956)100:0.01613144)100:0.01079499,30:0.01859245)100:0.0085897,31:0.01805119)100:0.02032741,32:0.02353517)100:0.03073795,(33:0.05949275,34:0.03077007)100:0.02692087)100:0.03172642,22:0.01654222)100:0.01389444,(35:0.01770378,36:0.00952952)90:0.00893472)42:0.00692758,21:0.00998413)88:0.00658584,((((((((((46:0.05107842,47:0.02631106)100:0.01668097,45:0.04083079)94:0.00789081,((49:0.03380815,50:0.03213981)100:0.02287665,48:0.04313907)94:0.0096174)100:0.0116264,(51:0.04257802,52:0.03223799)100:0.01857279)100:0.00843832,(((53:0.05844225,54:0.05293838)43:0.01074008,(55:0.04197521,56:0.05468849)72:0.0111133)71:0.0064134,(57:0.03693387,58:0.05007146)71:0.00956053)89:0.00669846)80:0.00629832,(43:0.01802038,44:0.01575392)100:0.01200439)100:0.01666846,((59:0.01822489,60:0.02002899)100:0.01347712,(61:0.02880767,62:0.0194085)100:0.01311655)100:0.01255144)86:0.00629228,((2:0.05482415,3:0.03629949)100:0.01358644,(1:0.04896057,63:0.05505372):0.0267275)100:0.00684088)86:0.0050752,42:0.01568892)85:0.00735933,((((39:0.01765751,40:0.00573144)92:0.00406438,38:0.0149373)88:0.0049192,37:0.01545723)100:0.00619719,41:0.00959488)97:0.00691159)100:0.00745919)90:0.00641354,4:0.01487553)96:0.01081016,(((6:0.00141675,7:0.00209635)100:0.03779877,(8:0.00293179,9:0.00303448)100:0.00791413)100:0.00725983,5:0.01663048)100:0.02287275)100:0.00575513,10:0.00487015)93:0.01521777,(((13:0.00426814,14:0.00707267)100:0.00477447,12:0.00446529)100:0.00506051,11:0.00298199)100:0.06031182)100:0.01167145,15:0.00207921)100:0.03466442,(((19:0.00386959,20:0.0040618)100:0.00635483,18:0.01395358)100:0.00347191,17:0.01049801)100:0.04885734)100:0.33998485,16:0.51284147);
-END; [TREES]
-
-BEGIN ALGORITHM;
-TITLE 'Show Trees-2';
-LINK TREES = 'Trees';
 NAME 'Show Trees';
 OPTIONS
 	View = 'TreeView';
@@ -628,17 +406,18 @@ END; [ALGORITHM]
 
 BEGIN VIEW;
 TITLE 'TreeView';
-LINK ALGORITHM = 'Show Trees-2';
-NAME 'TreeView';
+LINK ALGORITHM = 'Show Trees';
+NAME 'TreeViewView';
 INPUT 'TREES';
 OPTIONS
 	Tree = 1,
-	Diagram = 'RectangularPhylogram',
+	Diagram = 'RectangularCladogram',
 	Averaging = 'ChildAverage',
 	Orientation = 'Rotate0Deg',
-	HorizontalZoomFactor = 0.7513148,
-	VerticalZoomFactor = 0.7513148,
+	HorizontalZoomFactor = 1,
+	VerticalZoomFactor = 1,
 	FontScaleFactor = 1,
-	ShowConfidence = 'false',
-	TreeLabels = 'None';
+	LabelEdgesBy = 'Confidence',
+	ShowQRCode = 'false',
+	JustifyLabels = 'false';
 END; [VIEW]

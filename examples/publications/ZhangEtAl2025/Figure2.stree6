@@ -1,0 +1,355 @@
+#nexus [SplitsTree6]
+
+BEGIN SPLITSTREE6;
+DIMENSIONS nDataNodes=6 nAlgorithms=3;
+PROGRAM version='SplitsTree (version dev) - License GPL v3';
+WORKFLOW creationDate='1797993131065'; [Wed Dec 23 11:32:11 JST 2026]
+END; [SPLITSTREE6]
+
+[!Meng-Hua Zhang, Ze-Long Nie, Regina A. Fairbanks, Jing Liu, Robert Literman, Gabriel Johnson, Sara Handy, Jun Wen. Phylogenomic insights into species relationships, reticulate evolution, and biogeographic diversification of the ginseng genus Panax (Araliaceae), with an emphasis on the diversification in the Himalayan-Hengduan Mountains&#91;J&#93;. J Syst Evol, 2025, 63(1): 99-114. Figure 2.&#10;]
+
+[
+Input:
+Meng-Hua Zhang, Ze-Long Nie, Regina A. Fairbanks, Jing Liu, Robert Literman, Gabriel Johnson, Sara Handy, Jun Wen. Phylogenomic insights into species relationships, reticulate evolution, and biogeographic diversification of the ginseng genus Panax (Araliaceae), with an emphasis on the diversification in the Himalayan-Hengduan Mountains(J). J Syst Evol, 2025, 63(1): 99-114. Figure 2.
+
+Methods:
+Analysis was performed using SplitsTree (version dev)  (Huson and Bryant 2024 ; DH Huson and D. Bryant, The SplitsTree App: interactive analysis and visualization using phylogenetic trees and networks. Nature Methods 21(10):1773-1774 2024.).
+The original input consisted of 60 taxa and 2 trees, partial.
+The Show Trees method was used (View=Tanglegram) so as to obtain a Tanglegram visualization (Huson 2025).
+
+References:
+Huson 2025: D.H. Huson. Displacement-Optimized Tanglegrams for Trees and Networks. Manuscript in preparation (2025).
+Huson and Bryant 2024: DH Huson and D. Bryant, The SplitsTree App: interactive analysis and visualization using phylogenetic trees and networks. Nature Methods 21(10):1773-1774 2024.
+]
+
+BEGIN TAXA;
+TITLE 'Input Taxa';
+DIMENSIONS ntax=60;
+TAXLABELS
+	[1] 'P. trifolius Wen 12929 USA DC'
+	[2] 'P. trifolius Wen6276 USA Maryland'
+	[3] 'P. trifolius Wen 10099 USA Maryland'
+	[4] 'P. pseudoginseng Wen4900 Nepal'
+	[5] 'P. stipuleanatus Sun s.n. Vietnam'
+	[6] 'P. stipuleanatus Vietnam'
+	[7] 'P. japonicus Soejima1118 Japan Honshu'
+	[8] 'P. ginseng Wen3127 China Jilin'
+	[9] 'P. ginseng Wen5400a China Jilin'
+	[10] 'P. ginseng Wen3116 China Jilin'
+	[11] 'P. quinquefolius Wen5420 China Jilin cult'
+	[12] 'P. quinquefolius Wen11099 USA Arkansas'
+	[13] 'P. quinquefolius Wen6244 USA North Carolina'
+	[14] 'P. quinquefolius Wen6243 USA Virginia'
+	[15] 'P. notoginseng Wen5589 China Yunnan'
+	[16] 'P. notoginseng Wen14617 China Yunnan'
+	[17] 'P. vietnamensis var. fascidicus Wen s.n. Chiane Yunnan'
+	[18] 'P. vietnamensis Laos'
+	[19] 'P. vietnamensis Vietnam'
+	[20] 'P. lihengianus Wen5075 China Yunnan'
+	[21] 'P. assamicus Wen C India Assam'
+	[22] 'P. sunhangianus Wen6525 China Yunnan'
+	[23] 'P. sunhangianus Wen5694 China Yunnan'
+	[24] 'P. sunhangianus Wen5695 China Yunnan'
+	[25] 'P. wangianus Wen9301 China Hunan'
+	[26] 'P. wangianus Wen9310 China Hunan'
+	[27] 'P. wangianus Wen5543 China Jiangxi'
+	[28] 'P. wangianus Wen5638 China Yunnan'
+	[29] 'P. wangianus Wen5002A China Sichuan'
+	[30] 'P. wangianus Wen12167c China Sichuan'
+	[31] 'P. wangianus Wen12095 China Sichuan'
+	[32] 'P. siamensis Wen7371 Thailand'
+	[33] 'P. "himalayanus" Wen4942 Nepal'
+	[34] 'P. zingiberensis Wen5571 China Yunnan'
+	[35] 'P. "himalayanus" Wen4908 Nepal'
+	[36] 'P. "himalayanus" Wen4901 Nepal'
+	[37] 'P. bipinnatifidus Wen6322 China Yunnan'
+	[38] 'P. bipinnatifidus Wen5728 China'
+	[39] 'P. bipinnatifidus Niel111 China Sichuan'
+	[40] 'P. bipinnatifidus Nie1162 China Sichuan'
+	[41] 'P. sinensis Wen3035A China Zhejiang'
+	[42] 'P. major Wen5509 China Hubei'
+	[43] 'P. major Wen5502 China Hubei'
+	[44] 'P. major Wen8116 China Chongqing'
+	[45] 'P. major Wen5489 China Hubei'
+	[46] 'P. major Wen5492 China Hubei'
+	[47] 'P. elgantior Sun20010455 China Gansu'
+	[48] 'P. elegantior Wen3153 China Shaanxi'
+	[49] 'P. bipinnatifidus Wen5046 China Yunnan'
+	[50] 'P. bipinnatifidus Wen9152 China Xizang'
+	[51] 'P. bipinnatifidus PE9267 China'
+	[52] 'P. bipinnatifidus Nie960 China Xizang'
+	[53] 'P. bipinnatifidus Wen4927 Nepal'
+	[54] 'P. bipinnatifidus Wen4915 Nepal'
+	[55] 'P. bipinnatifidus Wen4921 Nepal'
+	[56] 'P. bipinnatifidus Wen4914 Nepal'
+	[57] 'P. bipinnatifidus Wen4916 Nepal'
+	[58] 'P. bipinnatifidus Wen4919 Nepal'
+	[59] 'P. bipinnatifidus Wen4913 Nepal'
+	[60] 'P. elegantior Sun20010455 China Gansu'
+;
+[DISPLAYLABELS;]
+[TAXINFO;]
+END; [TAXA]
+
+BEGIN ALGORITHM;
+TITLE 'Taxa Filter';
+NAME 'Taxa Filter';
+OPTIONS
+;
+END; [ALGORITHM]
+
+BEGIN TAXA;
+TITLE 'Working Taxa';
+LINK ALGORITHM = 'Taxa Filter';
+DIMENSIONS ntax=60;
+TAXLABELS
+	[1] 'P. trifolius Wen 12929 USA DC'
+	[2] 'P. trifolius Wen6276 USA Maryland'
+	[3] 'P. trifolius Wen 10099 USA Maryland'
+	[4] 'P. pseudoginseng Wen4900 Nepal'
+	[5] 'P. stipuleanatus Sun s.n. Vietnam'
+	[6] 'P. stipuleanatus Vietnam'
+	[7] 'P. japonicus Soejima1118 Japan Honshu'
+	[8] 'P. ginseng Wen3127 China Jilin'
+	[9] 'P. ginseng Wen5400a China Jilin'
+	[10] 'P. ginseng Wen3116 China Jilin'
+	[11] 'P. quinquefolius Wen5420 China Jilin cult'
+	[12] 'P. quinquefolius Wen11099 USA Arkansas'
+	[13] 'P. quinquefolius Wen6244 USA North Carolina'
+	[14] 'P. quinquefolius Wen6243 USA Virginia'
+	[15] 'P. notoginseng Wen5589 China Yunnan'
+	[16] 'P. notoginseng Wen14617 China Yunnan'
+	[17] 'P. vietnamensis var. fascidicus Wen s.n. Chiane Yunnan'
+	[18] 'P. vietnamensis Laos'
+	[19] 'P. vietnamensis Vietnam'
+	[20] 'P. lihengianus Wen5075 China Yunnan'
+	[21] 'P. assamicus Wen C India Assam'
+	[22] 'P. sunhangianus Wen6525 China Yunnan'
+	[23] 'P. sunhangianus Wen5694 China Yunnan'
+	[24] 'P. sunhangianus Wen5695 China Yunnan'
+	[25] 'P. wangianus Wen9301 China Hunan'
+	[26] 'P. wangianus Wen9310 China Hunan'
+	[27] 'P. wangianus Wen5543 China Jiangxi'
+	[28] 'P. wangianus Wen5638 China Yunnan'
+	[29] 'P. wangianus Wen5002A China Sichuan'
+	[30] 'P. wangianus Wen12167c China Sichuan'
+	[31] 'P. wangianus Wen12095 China Sichuan'
+	[32] 'P. siamensis Wen7371 Thailand'
+	[33] 'P. "himalayanus" Wen4942 Nepal'
+	[34] 'P. zingiberensis Wen5571 China Yunnan'
+	[35] 'P. "himalayanus" Wen4908 Nepal'
+	[36] 'P. "himalayanus" Wen4901 Nepal'
+	[37] 'P. bipinnatifidus Wen6322 China Yunnan'
+	[38] 'P. bipinnatifidus Wen5728 China'
+	[39] 'P. bipinnatifidus Niel111 China Sichuan'
+	[40] 'P. bipinnatifidus Nie1162 China Sichuan'
+	[41] 'P. sinensis Wen3035A China Zhejiang'
+	[42] 'P. major Wen5509 China Hubei'
+	[43] 'P. major Wen5502 China Hubei'
+	[44] 'P. major Wen8116 China Chongqing'
+	[45] 'P. major Wen5489 China Hubei'
+	[46] 'P. major Wen5492 China Hubei'
+	[47] 'P. elgantior Sun20010455 China Gansu'
+	[48] 'P. elegantior Wen3153 China Shaanxi'
+	[49] 'P. bipinnatifidus Wen5046 China Yunnan'
+	[50] 'P. bipinnatifidus Wen9152 China Xizang'
+	[51] 'P. bipinnatifidus PE9267 China'
+	[52] 'P. bipinnatifidus Nie960 China Xizang'
+	[53] 'P. bipinnatifidus Wen4927 Nepal'
+	[54] 'P. bipinnatifidus Wen4915 Nepal'
+	[55] 'P. bipinnatifidus Wen4921 Nepal'
+	[56] 'P. bipinnatifidus Wen4914 Nepal'
+	[57] 'P. bipinnatifidus Wen4916 Nepal'
+	[58] 'P. bipinnatifidus Wen4919 Nepal'
+	[59] 'P. bipinnatifidus Wen4913 Nepal'
+	[60] 'P. elegantior Sun20010455 China Gansu'
+;
+[DISPLAYLABELS;]
+[TAXINFO;]
+END; [TAXA]
+
+BEGIN TREES;
+TITLE 'Input Trees';
+LINK ALGORITHM = 'Taxa Filter';
+[Number of trees: 2]
+PROPERTIES partialTrees=yes rooted=yes;
+TRANSLATE
+	1 'P. trifolius Wen 12929 USA DC',
+	2 'P. trifolius Wen6276 USA Maryland',
+	3 'P. trifolius Wen 10099 USA Maryland',
+	4 'P. pseudoginseng Wen4900 Nepal',
+	5 'P. stipuleanatus Sun s.n. Vietnam',
+	6 'P. stipuleanatus Vietnam',
+	7 'P. japonicus Soejima1118 Japan Honshu',
+	8 'P. ginseng Wen3127 China Jilin',
+	9 'P. ginseng Wen5400a China Jilin',
+	10 'P. ginseng Wen3116 China Jilin',
+	11 'P. quinquefolius Wen5420 China Jilin cult',
+	12 'P. quinquefolius Wen11099 USA Arkansas',
+	13 'P. quinquefolius Wen6244 USA North Carolina',
+	14 'P. quinquefolius Wen6243 USA Virginia',
+	15 'P. notoginseng Wen5589 China Yunnan',
+	16 'P. notoginseng Wen14617 China Yunnan',
+	17 'P. vietnamensis var. fascidicus Wen s.n. Chiane Yunnan',
+	18 'P. vietnamensis Laos',
+	19 'P. vietnamensis Vietnam',
+	20 'P. lihengianus Wen5075 China Yunnan',
+	21 'P. assamicus Wen C India Assam',
+	22 'P. sunhangianus Wen6525 China Yunnan',
+	23 'P. sunhangianus Wen5694 China Yunnan',
+	24 'P. sunhangianus Wen5695 China Yunnan',
+	25 'P. wangianus Wen9301 China Hunan',
+	26 'P. wangianus Wen9310 China Hunan',
+	27 'P. wangianus Wen5543 China Jiangxi',
+	28 'P. wangianus Wen5638 China Yunnan',
+	29 'P. wangianus Wen5002A China Sichuan',
+	30 'P. wangianus Wen12167c China Sichuan',
+	31 'P. wangianus Wen12095 China Sichuan',
+	32 'P. siamensis Wen7371 Thailand',
+	33 'P. "himalayanus" Wen4942 Nepal',
+	34 'P. zingiberensis Wen5571 China Yunnan',
+	35 'P. "himalayanus" Wen4908 Nepal',
+	36 'P. "himalayanus" Wen4901 Nepal',
+	37 'P. bipinnatifidus Wen6322 China Yunnan',
+	38 'P. bipinnatifidus Wen5728 China',
+	39 'P. bipinnatifidus Niel111 China Sichuan',
+	40 'P. bipinnatifidus Nie1162 China Sichuan',
+	41 'P. sinensis Wen3035A China Zhejiang',
+	42 'P. major Wen5509 China Hubei',
+	43 'P. major Wen5502 China Hubei',
+	44 'P. major Wen8116 China Chongqing',
+	45 'P. major Wen5489 China Hubei',
+	46 'P. major Wen5492 China Hubei',
+	47 'P. elgantior Sun20010455 China Gansu',
+	48 'P. elegantior Wen3153 China Shaanxi',
+	49 'P. bipinnatifidus Wen5046 China Yunnan',
+	50 'P. bipinnatifidus Wen9152 China Xizang',
+	51 'P. bipinnatifidus PE9267 China',
+	52 'P. bipinnatifidus Nie960 China Xizang',
+	53 'P. bipinnatifidus Wen4927 Nepal',
+	54 'P. bipinnatifidus Wen4915 Nepal',
+	55 'P. bipinnatifidus Wen4921 Nepal',
+	56 'P. bipinnatifidus Wen4914 Nepal',
+	57 'P. bipinnatifidus Wen4916 Nepal',
+	58 'P. bipinnatifidus Wen4919 Nepal',
+	59 'P. bipinnatifidus Wen4913 Nepal',
+	60 'P. elegantior Sun20010455 China Gansu',
+;
+[TREES]
+		[1] tree 'tree-1'=[&R] (((1:17,(2:32,3:21):15):277,((4:164,(5:24,6:34):98):82,(((7:99,(8:45,(9:58,10:30):15):43):15,((11:46,12:49):20,(13:54,14:60):19):27):33,((15:14,16:23):100,((17:33,(18:30,19:55):16):48,((((20:42,(21:54,22:42):15,(23:20,24:16):19):7):39,((25:40,26:45):24,((27:29,28:63):24,(29:50,(30:49,31:35):14):7):11):10):11,((32:57,33:58):32,((34:19,(35:23,36:25):0):60,((37:47,(38:43,(39:32,40:32):11):9):21,((41:52,((42:24,43:21):5,(44:38,(45:32,46:27):6):4):10):34,((47:21,48:55):55,(49:43,((50:17,51:15):21,(52:36,((53:8,54:9):5,((55:8,56:3):7,(57:11,(58:8,59:6):3):2):5):9):11):17):25):4):8):5):15):0):13):11):12):97):35):28);
+		[2] tree 'tree-2'=[&R] (((3:7,(2:10,1:8):14):385,((4:175,(5:11,6:13):100):158,((7:39,((10:11,8:7,9:10):23,((13:6,11:3):17,(12:2,14:3):13):19):12):60,((15:9,16:5):93,((((41:47,(48:7,60:4):38):22,(33:5,(36:3,35:5):4):63):0,((17:24,18:23):2,(34:11,32:189):21,(19:44,(24:10,(22:3,23:6):23):19):4):35):9,((58:13,50:16,52:28,(54:5,57:3,56:14,59:1,53:1):21):18,(((51:18,55:16):14,(38:7,40:9):13,(39:14,37:9):11):10,(49:17,21:52,((27:6,20:6):12,((29:4,31:5):29,(28:32,25:7,30:19,(43:6,42:9,(26:42,44:12,(45:11,46:8):0):3):1):25):2):1):5):2):11):45):14):161):47):36);
+END; [TREES]
+
+BEGIN ALGORITHM;
+TITLE 'Input Data Filter';
+LINK TREES = 'Input Trees';
+NAME 'Trees Taxa Filter';
+END; [ALGORITHM]
+
+BEGIN TREES;
+TITLE 'Working Trees';
+LINK ALGORITHM = 'Input Data Filter';
+[Number of trees: 2]
+PROPERTIES partialTrees=yes rooted=yes;
+TRANSLATE
+	1 'P. trifolius Wen 12929 USA DC',
+	2 'P. trifolius Wen6276 USA Maryland',
+	3 'P. trifolius Wen 10099 USA Maryland',
+	4 'P. pseudoginseng Wen4900 Nepal',
+	5 'P. stipuleanatus Sun s.n. Vietnam',
+	6 'P. stipuleanatus Vietnam',
+	7 'P. japonicus Soejima1118 Japan Honshu',
+	8 'P. ginseng Wen3127 China Jilin',
+	9 'P. ginseng Wen5400a China Jilin',
+	10 'P. ginseng Wen3116 China Jilin',
+	11 'P. quinquefolius Wen5420 China Jilin cult',
+	12 'P. quinquefolius Wen11099 USA Arkansas',
+	13 'P. quinquefolius Wen6244 USA North Carolina',
+	14 'P. quinquefolius Wen6243 USA Virginia',
+	15 'P. notoginseng Wen5589 China Yunnan',
+	16 'P. notoginseng Wen14617 China Yunnan',
+	17 'P. vietnamensis var. fascidicus Wen s.n. Chiane Yunnan',
+	18 'P. vietnamensis Laos',
+	19 'P. vietnamensis Vietnam',
+	20 'P. lihengianus Wen5075 China Yunnan',
+	21 'P. assamicus Wen C India Assam',
+	22 'P. sunhangianus Wen6525 China Yunnan',
+	23 'P. sunhangianus Wen5694 China Yunnan',
+	24 'P. sunhangianus Wen5695 China Yunnan',
+	25 'P. wangianus Wen9301 China Hunan',
+	26 'P. wangianus Wen9310 China Hunan',
+	27 'P. wangianus Wen5543 China Jiangxi',
+	28 'P. wangianus Wen5638 China Yunnan',
+	29 'P. wangianus Wen5002A China Sichuan',
+	30 'P. wangianus Wen12167c China Sichuan',
+	31 'P. wangianus Wen12095 China Sichuan',
+	32 'P. siamensis Wen7371 Thailand',
+	33 'P. "himalayanus" Wen4942 Nepal',
+	34 'P. zingiberensis Wen5571 China Yunnan',
+	35 'P. "himalayanus" Wen4908 Nepal',
+	36 'P. "himalayanus" Wen4901 Nepal',
+	37 'P. bipinnatifidus Wen6322 China Yunnan',
+	38 'P. bipinnatifidus Wen5728 China',
+	39 'P. bipinnatifidus Niel111 China Sichuan',
+	40 'P. bipinnatifidus Nie1162 China Sichuan',
+	41 'P. sinensis Wen3035A China Zhejiang',
+	42 'P. major Wen5509 China Hubei',
+	43 'P. major Wen5502 China Hubei',
+	44 'P. major Wen8116 China Chongqing',
+	45 'P. major Wen5489 China Hubei',
+	46 'P. major Wen5492 China Hubei',
+	47 'P. elgantior Sun20010455 China Gansu',
+	48 'P. elegantior Wen3153 China Shaanxi',
+	49 'P. bipinnatifidus Wen5046 China Yunnan',
+	50 'P. bipinnatifidus Wen9152 China Xizang',
+	51 'P. bipinnatifidus PE9267 China',
+	52 'P. bipinnatifidus Nie960 China Xizang',
+	53 'P. bipinnatifidus Wen4927 Nepal',
+	54 'P. bipinnatifidus Wen4915 Nepal',
+	55 'P. bipinnatifidus Wen4921 Nepal',
+	56 'P. bipinnatifidus Wen4914 Nepal',
+	57 'P. bipinnatifidus Wen4916 Nepal',
+	58 'P. bipinnatifidus Wen4919 Nepal',
+	59 'P. bipinnatifidus Wen4913 Nepal',
+	60 'P. elegantior Sun20010455 China Gansu',
+;
+[TREES]
+		[1] tree 'tree-1'=[&R] (((1:17,(2:32,3:21):15):277,((4:164,(5:24,6:34):98):82,(((7:99,(8:45,(9:58,10:30):15):43):15,((11:46,12:49):20,(13:54,14:60):19):27):33,((15:14,16:23):100,((17:33,(18:30,19:55):16):48,((((20:42,(21:54,22:42):15,(23:20,24:16):19):7):39,((25:40,26:45):24,((27:29,28:63):24,(29:50,(30:49,31:35):14):7):11):10):11,((32:57,33:58):32,((34:19,(35:23,36:25):0):60,((37:47,(38:43,(39:32,40:32):11):9):21,((41:52,((42:24,43:21):5,(44:38,(45:32,46:27):6):4):10):34,((47:21,48:55):55,(49:43,((50:17,51:15):21,(52:36,((53:8,54:9):5,((55:8,56:3):7,(57:11,(58:8,59:6):3):2):5):9):11):17):25):4):8):5):15):0):13):11):12):97):35):28);
+		[2] tree 'tree-2'=[&R] (((3:7,(2:10,1:8):14):385,((4:175,(5:11,6:13):100):158,((7:39,((10:11,8:7,9:10):23,((13:6,11:3):17,(12:2,14:3):13):19):12):60,((15:9,16:5):93,((((41:47,(48:7,60:4):38):22,(33:5,(36:3,35:5):4):63):0,((17:24,18:23):2,(34:11,32:189):21,(19:44,(24:10,(22:3,23:6):23):19):4):35):9,((58:13,50:16,52:28,(54:5,57:3,56:14,59:1,53:1):21):18,(((51:18,55:16):14,(38:7,40:9):13,(39:14,37:9):11):10,(49:17,21:52,((27:6,20:6):12,((29:4,31:5):29,(28:32,25:7,30:19,(43:6,42:9,(26:42,44:12,(45:11,46:8):0):3):1):25):2):1):5):2):11):45):14):161):47):36);
+END; [TREES]
+
+BEGIN ALGORITHM;
+TITLE 'Show Trees';
+LINK TREES = 'Working Trees';
+NAME 'Show Trees';
+OPTIONS
+	View = 'Tanglegram';
+END; [ALGORITHM]
+
+BEGIN VIEW;
+TITLE 'Tanglegram';
+LINK ALGORITHM = 'Show Trees';
+NAME 'TanglegramView';
+INPUT 'TREES';
+OPTIONS
+	Tree1 = 1,
+	Diagram1 = 'RectangularPhylogram',
+	Averaging1 = 'ChildAverage',
+	Tree2 = 2,
+	Diagram2 = 'RectangularPhylogram',
+	Averaging2 = 'ChildAverage',
+	OptimizeTanglegramCrossings1 = 'true',
+	OptimizeReticulateCrossings1 = 'true',
+	OptimizeTanglegramCrossings2 = 'true',
+	OptimizeReticulateCrossings2 = 'true',
+	NNPresort = 'true',
+	Orientation = 'FlipRotate180Deg',
+	HorizontalZoomFactor = 0.90909091,
+	VerticalZoomFactor = 0.90700374,
+	FontScaleFactor = 0.8314201,
+	ShowTreeNames = 'false',
+	ShowTreeInfo = 'false',
+	ShowInternalLabels = 'false',
+	LabelEdgesBy = 'None',
+	JustifyLabels = 'true';
+END; [VIEW]

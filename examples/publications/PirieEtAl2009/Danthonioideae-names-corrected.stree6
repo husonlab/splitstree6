@@ -3,11 +3,10 @@
 BEGIN SPLITSTREE6;
 DIMENSIONS nDataNodes=6 nAlgorithms=3;
 PROGRAM version='SplitsTree (version dev) - License GPL v3';
-WORKFLOW creationDate='1789395434925'; [Mon Sep 14 16:17:14 CEST 2026]
+WORKFLOW creationDate='1797993501959'; [Wed Dec 23 11:38:21 JST 2026]
 END; [SPLITSTREE6]
 
-[!
-Pirie, M.D., Humphreys, A.M., Barker, N.P. & Linder, H.P. (2009).
+[!&#10;Pirie, M.D., Humphreys, A.M., Barker, N.P. & Linder, H.P. (2009).
 Reticulation, data combination, and inferring evolutionary history:
 an example from Danthonioideae (Poaceae). Systematic Biology 58: 612-628.
 https://academic.oup.com/sysbio/article/58/6/612/1635430]
@@ -390,8 +389,9 @@ OPTIONS
 	HorizontalZoomFactor = 0.62092132,
 	VerticalZoomFactor = 1,
 	FontScaleFactor = 0.83333333,
-	ShowTreeNames = 'true',
+	ShowTreeNames = 'false',
 	ShowTreeInfo = 'false',
 	ShowInternalLabels = 'false',
-	LabelEdgesBy = 'None';
+	LabelEdgesBy = 'None',
+	JustifyLabels = 'true';
 END; [VIEW]
