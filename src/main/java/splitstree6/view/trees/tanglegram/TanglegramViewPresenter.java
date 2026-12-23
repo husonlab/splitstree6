@@ -109,7 +109,7 @@ public class TanglegramViewPresenter implements IDisplayTabPresenter {
 
 		final ObservableMap<Node, LabeledNodeShape> nodeShapeMap1 = FXCollections.observableHashMap();
 		var tree1Pane = new TanglegramTreePane(mainWindow, controller.getScrollPane(), view.getUndoManager(), mainWindow.getWorkflow().getWorkingTaxaBlock(), mainWindow.getTaxonSelectionModel(), tree1, treePaneDimensions,
-				view.optionDiagram1Property(), view.optionLabelEdgesByProperty(), view.optionAveraging1Property(), view.optionOrientationProperty(), view.optionFontScaleFactorProperty(),
+				view.optionDiagram1Property(), view.optionLabelEdgesByProperty(), view.optionAveraging1Property(), view.optionOrientationProperty(), view.optionFontScaleFactorProperty(), view.optionJustifyLabelsProperty(),
 				nodeShapeMap1, updateRequested1);
 
 		controller.getLeftPane().getChildren().add(tree1Pane);
@@ -135,7 +135,7 @@ public class TanglegramViewPresenter implements IDisplayTabPresenter {
 
 		ObservableMap<Node, LabeledNodeShape> nodeShapeMap2 = FXCollections.observableHashMap();
 		var tree2Pane = new TanglegramTreePane(mainWindow, controller.getScrollPane(), view.getUndoManager(), mainWindow.getWorkflow().getWorkingTaxaBlock(), mainWindow.getTaxonSelectionModel(), tree2, treePaneDimensions,
-				view.optionDiagram2Property(), view.optionLabelEdgesByProperty(), view.optionAveraging2Property(), orientation2Property, view.optionFontScaleFactorProperty(),
+				view.optionDiagram2Property(), view.optionLabelEdgesByProperty(), view.optionAveraging2Property(), orientation2Property, view.optionFontScaleFactorProperty(), view.optionJustifyLabelsProperty(),
 				nodeShapeMap2, updateRequested2);
 
 		controller.getRightPane().getChildren().add(tree2Pane);
@@ -150,6 +150,10 @@ public class TanglegramViewPresenter implements IDisplayTabPresenter {
 		trees.addListener((InvalidationListener) e -> treeNames.setAll(trees.stream().map(Graph::getName).collect(Collectors.toList())));
 
 		changingOrientation.bind(tree1Pane.changingOrientationProperty().or(tree2Pane.changingOrientationProperty()));
+		changingOrientation.addListener((v, o, n) -> {
+			if (n)
+				disableUndoRedoWhileChangingOrientation();
+		});
 
 		{
 			controller.getTree1CBox().setItems(treeNames);
@@ -358,7 +362,8 @@ public class TanglegramViewPresenter implements IDisplayTabPresenter {
 				});
 				menuButton.setGraphic(view.optionDiagram2Property().get().iconFlipped());
 			}
-			controller.getFlipButton().disableProperty().bind(view.emptyProperty());
+			// not while a flip is under way: the trees ignore a change of orientation until they have finished the last one
+			controller.getFlipButton().disableProperty().bind(view.emptyProperty().or(changingOrientation));
 		}
 
 		{
@@ -438,6 +443,9 @@ public class TanglegramViewPresenter implements IDisplayTabPresenter {
 		// zooming is not recorded for undo: it changes how the document is looked at, not the document
 		view.optionShowTreeNamesProperty().addListener((v, o, n) -> undoManager.add("show tree names", view.optionShowTreeNamesProperty(), o, n));
 		view.optionShowTreeInfoProperty().addListener((v, o, n) -> undoManager.add("show tree info", view.optionShowTreeInfoProperty(), o, n));
+		view.optionJustifyLabelsProperty().addListener((v, o, n) -> undoManager.add("justify labels", view.optionJustifyLabelsProperty(), o, n));
+		controller.getJustifyLabelsToggleButton().selectedProperty().bindBidirectional(view.optionJustifyLabelsProperty());
+		controller.getJustifyLabelsToggleButton().disableProperty().bind(view.emptyProperty());
 
 		controller.getContractHorizontallyButton().setOnAction(e -> view.setOptionHorizontalZoomFactor((1.0 / 1.1) * view.getOptionHorizontalZoomFactor()));
 		controller.getContractHorizontallyButton().disableProperty().bind(view.emptyProperty().or(view.optionHorizontalZoomFactorProperty().greaterThan(10000)));
@@ -503,6 +511,18 @@ public class TanglegramViewPresenter implements IDisplayTabPresenter {
 	}
 
 
+	/**
+	 * no undo or redo while a flip is under way: the trees ignore a change of orientation until they have finished the last one.
+	 * The main window binds undo and redo to the undo manager alone, before it calls setupMenuItems
+	 */
+	private void disableUndoRedoWhileChangingOrientation() {
+		if (mainWindow.getPresenter() != null && mainWindow.getPresenter().getSelectedDisplayTab() == view.getViewTab()) {
+			var mainController = mainWindow.getController();
+			mainController.getUndoButton().disableProperty().bind(view.getUndoManager().undoableProperty().not().or(changingOrientation));
+			mainController.getRedoButton().disableProperty().bind(view.getUndoManager().redoableProperty().not().or(changingOrientation));
+		}
+	}
+
 	@Override
 	public void setupMenuItems() {
 		var mainController = mainWindow.getController();
@@ -549,6 +569,8 @@ public class TanglegramViewPresenter implements IDisplayTabPresenter {
 
 		mainController.getZoomOutHorizontalMenuItem().setOnAction(controller.getContractHorizontallyButton().getOnAction());
 		mainController.getZoomOutHorizontalMenuItem().disableProperty().bind(controller.getContractHorizontallyButton().disableProperty());
+
+		disableUndoRedoWhileChangingOrientation();
 
 		mainController.getFlipMenuItem().setOnAction(controller.getFlipButton().getOnAction());
 		mainController.getFlipMenuItem().disableProperty().bind(controller.getFlipButton().disableProperty());

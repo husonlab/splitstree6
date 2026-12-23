@@ -90,6 +90,9 @@ public class TanglegramViewController {
 	private ToggleButton showTreeNamesToggleButton;
 
 	@FXML
+	private ToggleButton justifyLabelsToggleButton;
+
+	@FXML
 	private BorderPane borderPane;
 
 	@FXML
@@ -146,6 +149,7 @@ public class TanglegramViewController {
 			MaterialIcons.setIcon(previousButton, MaterialIcons.arrow_left);
 			MaterialIcons.setIcon(nextButton, MaterialIcons.arrow_right);
 			MaterialIcons.setIcon(settingsToggleButton, MaterialIcons.more_vert);
+			MaterialIcons.setIcon(justifyLabelsToggleButton, MaterialIcons.format_align_right);
 			MaterialIcons.setIcon(formatToggleButton, MaterialIcons.tune);
 			MaterialIcons.setIcon(expandHorizontallyButton, MaterialIcons.unfold_more, "-fx-rotate: 90;", true);
 			MaterialIcons.setIcon(contractHorizontallyButton, MaterialIcons.unfold_less, "-fx-rotate: 90;", true);
@@ -208,10 +212,6 @@ public class TanglegramViewController {
 		});
 
 		DraggableLabel.makeDraggable(formatVBox);
-
-		// todo: flip is broken, disable for now:
-
-		toolBar.getItems().remove(flipButton);
 	}
 
 	public AnchorPane getAnchorPane() {
@@ -272,6 +272,10 @@ public class TanglegramViewController {
 
 	public Button getNextButton() {
 		return nextButton;
+	}
+
+	public ToggleButton getJustifyLabelsToggleButton() {
+		return justifyLabelsToggleButton;
 	}
 
 	public ToggleButton getShowTreeNamesToggleButton() {

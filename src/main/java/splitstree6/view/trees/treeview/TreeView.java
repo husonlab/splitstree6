@@ -95,6 +95,9 @@ public class TreeView implements IView {
 
 	private final ObjectProperty<LabelEdgesBy> optionLabelEdgesBy = new SimpleObjectProperty<>(this, "optionLabelEdgesBy", LabelEdgesBy.None);
 
+	// leaf labels end at the same distance from the root, so that their ragged side faces the tree
+	private final BooleanProperty optionJustifyLabels = new SimpleBooleanProperty(this, "optionJustifyLabels", false);
+
 	private final ObjectProperty<String[]> optionActiveTraits = new SimpleObjectProperty<>(this, "optionActiveTraits", new String[0]);
 	private final ObjectProperty<FuzzyBoolean> optionTraitLegend = new SimpleObjectProperty<>(this, "optionTraitLegend", FuzzyBoolean.False);
 	private final IntegerProperty optionTraitSize = new SimpleIntegerProperty(this, "optionTraitSize", 64);
@@ -116,6 +119,7 @@ public class TreeView implements IView {
 		ProgramProperties.track(optionAveraging, Averaging::valueOf, Averaging.ChildAverage);
 		ProgramProperties.track(optionPaneLabel, PaneLabel::valueOf, PaneLabel.ScaleBarNone);
 		ProgramProperties.track(optionShowQRCode, false);
+		ProgramProperties.track(optionJustifyLabels, false);
 	}
 
 	public List<String> listOptions() {
@@ -124,7 +128,7 @@ public class TreeView implements IView {
 				optionFontScaleFactor.getName(), optionEdits.getName(),
 				optionPaneLabel.getName(), optionLabelEdgesBy.getName(),
 				optionActiveTraits.getName(), optionTraitLegend.getName(),
-				optionTraitSize.getName(), optionShowQRCode.getName());
+				optionTraitSize.getName(), optionShowQRCode.getName(), optionJustifyLabels.getName());
 	}
 
 	public TreeView(MainWindow mainWindow, String name, ViewTab viewTab) {
@@ -342,6 +346,18 @@ public class TreeView implements IView {
 
 	public void setOptionPaneLabel(PaneLabel optionPaneLabel) {
 		this.optionPaneLabel.set(optionPaneLabel);
+	}
+
+	public boolean isOptionJustifyLabels() {
+		return optionJustifyLabels.get();
+	}
+
+	public BooleanProperty optionJustifyLabelsProperty() {
+		return optionJustifyLabels;
+	}
+
+	public void setOptionJustifyLabels(boolean optionJustifyLabels) {
+		this.optionJustifyLabels.set(optionJustifyLabels);
 	}
 
 	public LabelEdgesBy getOptionLabelEdgesBy() {

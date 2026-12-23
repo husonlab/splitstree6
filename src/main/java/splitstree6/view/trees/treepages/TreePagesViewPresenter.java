@@ -112,7 +112,8 @@ public class TreePagesViewPresenter implements IDisplayTabPresenter {
 		}
 
 		controller.getRotateLeftButton().setOnAction(e -> view.setOptionOrientation(LayoutOrientation.valueOf(view.getOptionOrientation()).getRotateLeft(90).toString()));
-		controller.getRotateLeftButton().disableProperty().bind(view.emptyProperty().or(view.emptyProperty()));
+		// not while a change of orientation is under way: the trees ignore a change until they have finished the last one
+		controller.getRotateLeftButton().disableProperty().bind(view.emptyProperty().or(changingOrientation));
 		controller.getRotateRightButton().setOnAction(e -> view.setOptionOrientation(LayoutOrientation.valueOf(view.getOptionOrientation()).getRotateRight(90).toString()));
 		controller.getRotateRightButton().disableProperty().bind(controller.getRotateLeftButton().disableProperty());
 		controller.getFlipHorizontalButton().setOnAction(e -> view.setOptionOrientation(LayoutOrientation.valueOf(view.getOptionOrientation()).getFlipHorizontal().toString()));
@@ -232,6 +233,10 @@ public class TreePagesViewPresenter implements IDisplayTabPresenter {
 
 		treePageFactory.set(new TreePageFactory(mainWindow, view, phyloTrees, view.optionRowsProperty(), view.optionColsProperty(), boxDimensions));
 		changingOrientation.bind(treePageFactory.get().changingOrientationBinding());
+		changingOrientation.addListener((v, o, n) -> {
+			if (n)
+				disableUndoRedoWhileChangingOrientation();
+		});
 
 		controller.getPagination().pageFactoryProperty().bind(treePageFactory);
 		controller.getPagination().pageCountProperty().bind(numberOfPages);
@@ -273,6 +278,8 @@ public class TreePagesViewPresenter implements IDisplayTabPresenter {
 		view.optionDiagramProperty().addListener((v, o, n) -> undoManager.add("diagram type", view.optionDiagramProperty(), o, n));
 		view.optionOrientationProperty().addListener((v, o, n) -> undoManager.add("layout orientation", view.optionOrientationProperty(), o, n));
 		view.optionTreeLabelsProperty().addListener((v, o, n) -> undoManager.add("show tree names", view.optionTreeLabelsProperty(), o, n));
+		view.optionJustifyLabelsProperty().addListener((v, o, n) -> undoManager.add("justify labels", view.optionJustifyLabelsProperty(), o, n));
+		controller.getJustifyLabelsToggleButton().selectedProperty().bindBidirectional(view.optionJustifyLabelsProperty());
 		view.optionFontScaleFactorProperty().addListener((v, o, n) -> undoManager.add("font size", view.optionFontScaleFactorProperty(), o, n));
 		// zooming is not recorded for undo: it changes how the document is looked at, not the document
 
@@ -286,6 +293,18 @@ public class TreePagesViewPresenter implements IDisplayTabPresenter {
 		SwipeUtils.setConsumeSwipes(controller.getAnchorPane());
 
 		Platform.runLater(this::setupMenuItems);
+	}
+
+	/**
+	 * no undo or redo while a change of orientation is under way: the trees ignore a change until they have finished the last one.
+	 * The main window binds undo and redo to the undo manager alone, before it calls setupMenuItems
+	 */
+	private void disableUndoRedoWhileChangingOrientation() {
+		if (mainWindow.getPresenter() != null && mainWindow.getPresenter().getSelectedDisplayTab() == view.getViewTab()) {
+			var mainController = mainWindow.getController();
+			mainController.getUndoButton().disableProperty().bind(view.getUndoManager().undoableProperty().not().or(changingOrientation));
+			mainController.getRedoButton().disableProperty().bind(view.getUndoManager().redoableProperty().not().or(changingOrientation));
+		}
 	}
 
 	@Override
@@ -333,6 +352,8 @@ public class TreePagesViewPresenter implements IDisplayTabPresenter {
 
 		mainController.getLayoutLabelsMenuItem().setOnAction(e -> treePageFactory.get().updateLabelLayout(LayoutOrientation.valueOf(view.getOptionOrientation())));
 		mainController.getLayoutLabelsMenuItem().disableProperty().bind(view.emptyProperty().or(view.optionDiagramProperty().isNotEqualTo(TreeDiagramType.RadialPhylogram)));
+
+		disableUndoRedoWhileChangingOrientation();
 
 		mainController.getRotateLeftMenuItem().setOnAction(controller.getRotateLeftButton().getOnAction());
 		mainController.getRotateLeftMenuItem().disableProperty().bind(controller.getRotateLeftButton().disableProperty());

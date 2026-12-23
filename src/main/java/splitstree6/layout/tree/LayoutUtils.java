@@ -221,11 +221,8 @@ public class LayoutUtils {
 			var flip = (oldOrientation == null && newOrientation.flip() || oldOrientation != null && newOrientation.flip() != oldOrientation.flip());
 
 			if (Math.abs(angle0) == 180 && flip) {
-				var scaleTransition = new ScaleTransition(Duration.seconds(1));
-				scaleTransition.setNode(node);
 				var oldScaleY = node.getScaleY();
-				scaleTransition.setToY(-oldScaleY);
-				scaleTransition.setOnFinished(e -> {
+				Runnable finish = () -> {
 					node.setScaleY(oldScaleY);
 					node.setScaleX(-node.getScaleX());
 					node.setRotate(node.getRotate() + angle0);
@@ -238,8 +235,15 @@ public class LayoutUtils {
 					changingOrientation.set(false);
 					if (runAtFinished != null)
 						runAtFinished.run();
-				});
-				scaleTransition.play();
+				};
+				if (animate) {
+					var scaleTransition = new ScaleTransition(Duration.seconds(1));
+					scaleTransition.setNode(node);
+					scaleTransition.setToY(-oldScaleY);
+					scaleTransition.setOnFinished(e -> finish.run());
+					scaleTransition.play();
+				} else // a tree that is drawn anew is not animated: whoever places things by it, such as the connectors of a tanglegram, would see it half way
+					finish.run();
 			} else {
 				double angle;
 				if (angle0 == 270)

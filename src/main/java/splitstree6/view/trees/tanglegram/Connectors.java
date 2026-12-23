@@ -100,6 +100,8 @@ public class Connectors {
 
 		tree1Pane.boundsInParentProperty().addListener(e -> update());
 		tree2Pane.boundsInParentProperty().addListener(e -> update());
+		// a flipped pane is mirrored about its centre: when its height changes, as it does when the toolbar is shown or hidden, the lines move
+		drawPane.heightProperty().addListener(e -> update());
 
 		update();
 	}
@@ -187,6 +189,11 @@ public class Connectors {
 								var cubicCurveTo = new CubicCurveTo(0.3 * drawPane.getWidth(), localStartPoint.getY(),
 										0.7 * drawPane.getWidth(), localEndPoint.getY(),
 										drawPane.getWidth(), localEndPoint.getY());
+								// the line spans the pane whatever its width becomes: for Copy Image and Print the scroll bars are
+								// switched off and the pane is laid out wider, without this the lines end short of the second tree
+								cubicCurveTo.controlX1Property().bind(drawPane.widthProperty().multiply(0.3));
+								cubicCurveTo.controlX2Property().bind(drawPane.widthProperty().multiply(0.7));
+								cubicCurveTo.xProperty().bind(drawPane.widthProperty());
 								line.getElements().add(moveTo);
 								line.getElements().add(cubicCurveTo);
 							}

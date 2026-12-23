@@ -59,7 +59,7 @@ public class TanglegramTreePane extends Group {
 	public TanglegramTreePane(MainWindow mainWindow, ScrollPane scrollPane, UndoManager undoManager, TaxaBlock taxaBlock, SelectionModel<Taxon> taxonSelectionModel,
 							  ObjectProperty<PhyloTree> tree, ObjectProperty<Dimension2D> dimensions,
 							  ObjectProperty<TreeDiagramType> optionDiagram, ObjectProperty<LabelEdgesBy> labelByEdges, ObjectProperty<Averaging> optionAveraging, StringProperty optionOrientation,
-							  ReadOnlyDoubleProperty fontScaleFactor, ObservableMap<Node, LabeledNodeShape> nodeShapeMap, LongProperty updateRequested) {
+							  ReadOnlyDoubleProperty fontScaleFactor, ReadOnlyBooleanProperty justifyLabels, ObservableMap<Node, LabeledNodeShape> nodeShapeMap, LongProperty updateRequested) {
 
 		updater = e -> RunAfterAWhile.apply(this, () ->
 				Platform.runLater(() -> {
@@ -68,7 +68,7 @@ public class TanglegramTreePane extends Group {
 						treePane = new TreePane(mainWindow, scrollPane, undoManager, taxaBlock, tree.get(), taxonSelectionModel, dimensions.get().getWidth(), dimensions.get().getHeight(),
 								optionDiagram.get(), labelByEdges.get(), optionAveraging.get(), LayoutRootedPhylogeny.Scaling.LateBranching,
 								optionOrientation, fontScaleFactor, new SimpleObjectProperty<>(PaneLabel.None),
-								null, nodeShapeMap, FXCollections.observableHashMap(), false, false); // the tanglegram view has one rubber band for both trees
+								null, nodeShapeMap, FXCollections.observableHashMap(), false, false, justifyLabels.get()); // the tanglegram view has one rubber band for both trees
 
 						changingOrientation.bind(treePane.changingOrientationProperty());
 						treePane.setRunAfterUpdate(getRunAfterUpdate());
@@ -84,6 +84,7 @@ public class TanglegramTreePane extends Group {
 		// optionOrientation.addListener(new WeakInvalidationListener(updater)); // treepane listens for changes of orientation
 		dimensions.addListener(new WeakInvalidationListener(updater));
 		optionAveraging.addListener(new WeakInvalidationListener(updater));
+		justifyLabels.addListener(new WeakInvalidationListener(updater));
 		updateRequested.addListener(new WeakInvalidationListener(updater));
 	}
 

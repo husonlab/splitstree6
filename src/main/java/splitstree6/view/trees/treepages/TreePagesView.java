@@ -82,6 +82,9 @@ public class TreePagesView implements IView {
 
 	private final ObjectProperty<LabelEdgesBy> optionLabelEdgesBy = new SimpleObjectProperty<>(this, "optionLabelEdgesBy", LabelEdgesBy.None);
 
+	// leaf labels end at the same distance from the root, so that their ragged side faces the tree
+	private final BooleanProperty optionJustifyLabels = new SimpleBooleanProperty(this, "optionJustifyLabels", false);
+
 	{
 		ProgramProperties.track(optionDiagram, TreeDiagramType::valueOf, TreeDiagramType.RectangularPhylogram);
 		ProgramProperties.track(optionLabelEdgesBy, LabelEdgesBy::valueOf, LabelEdgesBy.None);
@@ -89,12 +92,13 @@ public class TreePagesView implements IView {
 		ProgramProperties.track(optionCols, 3);
 		ProgramProperties.track(optionAveraging, Averaging::valueOf, Averaging.ChildAverage);
 		ProgramProperties.track(optionTreeLabels, PaneLabel::valueOf, PaneLabel.Name);
+		ProgramProperties.track(optionJustifyLabels, false);
 	}
 
 	public List<String> listOptions() {
 		return List.of(optionDiagram.getName(), optionOrientation.getName(), optionRows.getName(), optionCols.getName(),
 				pageNumber.getName(), optionZoomFactor.getName(), optionFontScaleFactor.getName(),
-				optionTreeLabels.getName(), optionLabelEdgesBy.getName());
+				optionTreeLabels.getName(), optionLabelEdgesBy.getName(), optionJustifyLabels.getName());
 	}
 
 	/**
@@ -320,6 +324,18 @@ public class TreePagesView implements IView {
 
 	public void setOptionTreeLabels(PaneLabel optionPaneLabel) {
 		this.optionTreeLabels.set(optionPaneLabel);
+	}
+
+	public boolean isOptionJustifyLabels() {
+		return optionJustifyLabels.get();
+	}
+
+	public BooleanProperty optionJustifyLabelsProperty() {
+		return optionJustifyLabels;
+	}
+
+	public void setOptionJustifyLabels(boolean optionJustifyLabels) {
+		this.optionJustifyLabels.set(optionJustifyLabels);
 	}
 
 	public LabelEdgesBy getOptionLabelEdgesBy() {

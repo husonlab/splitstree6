@@ -74,6 +74,9 @@ public class TreePagesViewController {
 	private ToggleButton showTreeNamesToggleButton;
 
 	@FXML
+	private ToggleButton justifyLabelsToggleButton;
+
+	@FXML
 	private ChoiceBox<PhyloTree> treeCBox;
 
 	@FXML
@@ -108,6 +111,7 @@ public class TreePagesViewController {
 			MaterialIcons.setIcon(zoomOutButton, MaterialIcons.zoom_out);
 
 			MaterialIcons.setIcon(settingsToggleButton, MaterialIcons.more_vert);
+			MaterialIcons.setIcon(justifyLabelsToggleButton, MaterialIcons.format_align_right);
 			MaterialIcons.setIcon(formatToggleButton, MaterialIcons.tune);
 		});
 
@@ -188,6 +192,10 @@ public class TreePagesViewController {
 
 	public Pagination getPagination() {
 		return pagination;
+	}
+
+	public ToggleButton getJustifyLabelsToggleButton() {
+		return justifyLabelsToggleButton;
 	}
 
 	public ToggleButton getShowTreeNamesToggleButton() {

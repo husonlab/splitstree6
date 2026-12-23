@@ -227,7 +227,8 @@ public class TreeViewPresenter implements IDisplayTabPresenter {
 		}
 
 		controller.getRotateLeftButton().setOnAction(e -> view.setOptionOrientation(LayoutOrientation.valueOf(view.getOptionOrientation()).getRotateLeft(90).toString()));
-		controller.getRotateLeftButton().disableProperty().bind(view.emptyProperty().or(view.emptyProperty()));
+		// not while a change of orientation is under way: the trees ignore a change until they have finished the last one
+		controller.getRotateLeftButton().disableProperty().bind(view.emptyProperty().or(changingOrientation));
 		controller.getRotateRightButton().setOnAction(e -> view.setOptionOrientation(LayoutOrientation.valueOf(view.getOptionOrientation()).getRotateRight(90).toString()));
 		controller.getRotateRightButton().disableProperty().bind(controller.getRotateLeftButton().disableProperty());
 		controller.getFlipHorizontalButton().setOnAction(e -> view.setOptionOrientation(LayoutOrientation.valueOf(view.getOptionOrientation()).getFlipHorizontal().toString()));
@@ -252,6 +253,10 @@ public class TreeViewPresenter implements IDisplayTabPresenter {
 			view.optionOrientationProperty().addListener(scaleListener);
 			scaleListener.invalidated(null);
 		}
+		changingOrientation.addListener((v, o, n) -> {
+			if (n)
+				disableUndoRedoWhileChangingOrientation();
+		});
 
 		tree.addListener((v, o, n) -> {
 			if (o != null) // not the first tree
@@ -293,7 +298,7 @@ public class TreeViewPresenter implements IDisplayTabPresenter {
 						if (!view.emptyProperty().get()) {
 							var pane = new TreePane(mainWindow, controller.getScrollPane(), view.getUndoManager(), mainWindow.getWorkflow().getWorkingTaxaBlock(), tree, mainWindow.getTaxonSelectionModel(), box.getWidth(), box.getHeight(),
 									view.getOptionDiagram(), view.getOptionLabelEdgesBy(), view.getOptionAveraging(), LayoutRootedPhylogeny.Scaling.LateBranching, view.optionOrientationProperty(), view.optionFontScaleFactorProperty(),
-									null, controller.getScaleBar().unitLengthXProperty(), view.getNodeShapeMap(), view.getEdgeShapeMap(), optimize, true);
+									null, controller.getScaleBar().unitLengthXProperty(), view.getNodeShapeMap(), view.getEdgeShapeMap(), optimize, true, view.isOptionJustifyLabels());
 							view.setEdgeSelectionModel(pane.getEdgeSelectionModel());
 							treePane.set(pane);
 							pane.setRunAfterUpdate(() -> {
@@ -361,6 +366,9 @@ public class TreeViewPresenter implements IDisplayTabPresenter {
 		view.optionTreeProperty().addListener(e -> update.accept(true));
 		view.optionDiagramProperty().addListener(e -> update.accept(false));
 		view.optionLabelEdgesByProperty().addListener(e -> update.accept(false));
+		view.optionJustifyLabelsProperty().addListener(e -> update.accept(false));
+		controller.getJustifyLabelsToggleButton().selectedProperty().bindBidirectional(view.optionJustifyLabelsProperty());
+		controller.getJustifyLabelsToggleButton().disableProperty().bind(view.emptyProperty());
 
 		final ObservableSet<Averaging> disabledAveraging = FXCollections.observableSet();
 		view.optionDiagramProperty().addListener((v, o, n) -> {
@@ -451,6 +459,7 @@ public class TreeViewPresenter implements IDisplayTabPresenter {
 		view.optionDiagramProperty().addListener((v, o, n) -> undoManager.add("diagram", view.optionDiagramProperty(), o, n));
 		view.optionPaneLabelProperty().addListener((v, o, n) -> undoManager.add("show tree names", view.optionPaneLabelProperty(), o, n));
 		view.optionAveragingProperty().addListener((v, o, n) -> undoManager.add("node averaging", view.optionAveragingProperty(), o, n));
+		view.optionJustifyLabelsProperty().addListener((v, o, n) -> undoManager.add("justify labels", view.optionJustifyLabelsProperty(), o, n));
 		view.optionOrientationProperty().addListener((v, o, n) -> undoManager.add("orientation", view.optionOrientationProperty(), o, n));
 
 		view.optionFontScaleFactorProperty().addListener((v, o, n) -> undoManager.add("font size", view.optionFontScaleFactorProperty(), o, n));
@@ -477,6 +486,18 @@ public class TreeViewPresenter implements IDisplayTabPresenter {
 
 		Platform.runLater(this::setupMenuItems);
 		update.accept(true);
+	}
+
+	/**
+	 * no undo or redo while a change of orientation is under way: the trees ignore a change until they have finished the last one.
+	 * The main window binds undo and redo to the undo manager alone, before it calls setupMenuItems
+	 */
+	private void disableUndoRedoWhileChangingOrientation() {
+		if (mainWindow.getPresenter() != null && mainWindow.getPresenter().getSelectedDisplayTab() == view.getViewTab()) {
+			var mainController = mainWindow.getController();
+			mainController.getUndoButton().disableProperty().bind(view.getUndoManager().undoableProperty().not().or(changingOrientation));
+			mainController.getRedoButton().disableProperty().bind(view.getUndoManager().redoableProperty().not().or(changingOrientation));
+		}
 	}
 
 	public void setupMenuItems() {
@@ -547,6 +568,8 @@ public class TreeViewPresenter implements IDisplayTabPresenter {
 
 		mainController.setupSingleBidirectionalBinding(mainController.getShowQRCodeMenuItem().selectedProperty(), view.optionShowQRCodeProperty());
 		mainController.getShowQRCodeMenuItem().disableProperty().bind(view.emptyProperty());
+
+		disableUndoRedoWhileChangingOrientation();
 
 		mainController.getRotateLeftMenuItem().setOnAction(controller.getRotateLeftButton().getOnAction());
 		mainController.getRotateLeftMenuItem().disableProperty().bind(controller.getRotateLeftButton().disableProperty());

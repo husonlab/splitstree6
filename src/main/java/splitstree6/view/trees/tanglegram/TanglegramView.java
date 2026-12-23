@@ -90,6 +90,9 @@ public class TanglegramView implements IView {
 
 	private final BooleanProperty optionShowInternalLabels = new SimpleBooleanProperty(this, "optionShowInternalLabels");
 
+	// leaf labels end at the same distance from the root, so that their ragged side faces the tree
+	private final BooleanProperty optionJustifyLabels = new SimpleBooleanProperty(this, "optionJustifyLabels", true);
+
 	private final DoubleProperty optionHorizontalZoomFactor = new SimpleDoubleProperty(this, "optionHorizontalZoomFactor", 1.0);
 
 	private final DoubleProperty optionVerticalZoomFactor = new SimpleDoubleProperty(this, "optionVerticalZoomFactor", 1.0);
@@ -105,6 +108,7 @@ public class TanglegramView implements IView {
 		ProgramProperties.track(optionShowTreeNames, true);
 		ProgramProperties.track(optionShowTreeInfo, true);
 		ProgramProperties.track(optionShowInternalLabels, true);
+		ProgramProperties.track(optionJustifyLabels, true);
 		ProgramProperties.track(optionLabelEdgesBy, LabelEdgesBy::valueOf, LabelEdgesBy.None);
 	}
 
@@ -115,7 +119,7 @@ public class TanglegramView implements IView {
 				optionOptimizeTanglegramCrossings2.getName(), optionOptimizeReticulateCrossings2.getName(),
 				optionNNPresort.getName(),
 				optionOrientation.getName(), optionHorizontalZoomFactor.getName(), optionVerticalZoomFactor.getName(), optionFontScaleFactor.getName(),
-				optionShowTreeNames.getName(), optionShowTreeInfo.getName(), optionShowInternalLabels.getName(), optionLabelEdgesBy.getName());
+				optionShowTreeNames.getName(), optionShowTreeInfo.getName(), optionShowInternalLabels.getName(), optionLabelEdgesBy.getName(), optionJustifyLabels.getName());
 	}
 
 	public TanglegramView(MainWindow mainWindow, String name, ViewTab viewTab) {
@@ -383,6 +387,18 @@ public class TanglegramView implements IView {
 
 	public void setOptionShowInternalLabels(boolean optionShowInternalLabels) {
 		this.optionShowInternalLabels.set(optionShowInternalLabels);
+	}
+
+	public boolean isOptionJustifyLabels() {
+		return optionJustifyLabels.get();
+	}
+
+	public BooleanProperty optionJustifyLabelsProperty() {
+		return optionJustifyLabels;
+	}
+
+	public void setOptionJustifyLabels(boolean optionJustifyLabels) {
+		this.optionJustifyLabels.set(optionJustifyLabels);
 	}
 
 	public LabelEdgesBy getOptionLabelEdgesBy() {

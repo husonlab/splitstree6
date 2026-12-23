@@ -84,6 +84,9 @@ public class TreeViewController {
 	private ToggleButton showTreeNamesToggleButton;
 
 	@FXML
+	private ToggleButton justifyLabelsToggleButton;
+
+	@FXML
 	private Button expandVerticallyButton;
 
 	@FXML
@@ -139,6 +142,7 @@ public class TreeViewController {
 			MaterialIcons.setIcon(nextButton, MaterialIcons.arrow_right);
 
 			MaterialIcons.setIcon(settingsToggleButton, MaterialIcons.more_vert);
+			MaterialIcons.setIcon(justifyLabelsToggleButton, MaterialIcons.format_align_right);
 			MaterialIcons.setIcon(formatToggleButton, MaterialIcons.tune);
 
 			MaterialIcons.setIcon(expandHorizontallyButton, MaterialIcons.unfold_more, "-fx-rotate: 90;", true);
@@ -228,6 +232,10 @@ public class TreeViewController {
 
 	public Button getNextButton() {
 		return nextButton;
+	}
+
+	public ToggleButton getJustifyLabelsToggleButton() {
+		return justifyLabelsToggleButton;
 	}
 
 	public ToggleButton getShowTreeNamesToggleButton() {

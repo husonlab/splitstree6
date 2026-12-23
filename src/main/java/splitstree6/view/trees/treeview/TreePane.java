@@ -93,7 +93,7 @@ public class TreePane extends StackPane {
 					TreeDiagramType diagram, LabelEdgesBy labelEdgesBy, Averaging averaging, LayoutRootedPhylogeny.Scaling scaling, StringProperty orientationLabel, ReadOnlyDoubleProperty fontScaleFactor,
 					ReadOnlyObjectProperty<PaneLabel> showTreeLabels, DoubleProperty unitLengthX,
 					ObservableMap<jloda.graph.Node, LabeledNodeShape> nodeShapeMap, ObservableMap<Edge, LabeledEdgeShape> edgeShapeMap, boolean optimizeReticulationEdges,
-					boolean enableTaxonRubberBandSelection) {
+					boolean enableTaxonRubberBandSelection, boolean justifyLabels) {
 		nodeShapeMap.clear();
 		edgeShapeMap.clear();
 
@@ -179,7 +179,7 @@ public class TreePane extends StackPane {
 
 			var optimizeReticulationEdgesFinal = (optimizeReticulationEdges || (phyloTree.hasReticulateEdges() && !phyloTree.hasLSAChildrenMap()));
 
-			return ComputeTreeLayout.apply(phyloTree, taxaBlock.getNtax(), t -> taxaBlock.get(t).displayLabelProperty(), diagram, averaging, scaling, width - 4, height - 4, true, nodeShapeMap, edgeShapeMap, optimizeReticulationEdgesFinal, true,false);
+			return ComputeTreeLayout.apply(phyloTree, taxaBlock.getNtax(), t -> taxaBlock.get(t).displayLabelProperty(), diagram, averaging, scaling, width - 4, height - 4, true, justifyLabels, nodeShapeMap, edgeShapeMap, optimizeReticulationEdgesFinal, true,false);
 		});
 
 		service.setOnSucceeded(a -> {

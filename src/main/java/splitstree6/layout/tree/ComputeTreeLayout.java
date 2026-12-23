@@ -68,6 +68,26 @@ public class ComputeTreeLayout {
 	public static Result apply(PhyloTree tree, int nTaxa, Function<Integer, StringProperty> taxonLabelMap, TreeDiagramType diagram, Averaging averaging,
 							   LayoutRootedPhylogeny.Scaling cladogramScaling, double width, double height, boolean alignLabels, Map<Node, LabeledNodeShape> nodeShapeMap,
 							   Map<Edge, LabeledEdgeShape> edgeShapeMap, boolean optimizeReticulationEdges, boolean reticulateEdgesAreSpecial, boolean useReticulateEdgeMultiplicities) {
+		return apply(tree, nTaxa, taxonLabelMap, diagram, averaging, cladogramScaling, width, height, alignLabels, false, nodeShapeMap, edgeShapeMap, optimizeReticulationEdges, reticulateEdgesAreSpecial, useReticulateEdgeMultiplicities);
+	}
+
+	/**
+	 * compute a tree embedding
+	 *
+	 * @param tree          tree
+	 * @param nTaxa         number of taxa
+	 * @param taxonLabelMap taxon-id to label map, 1-based
+	 * @param diagram       diagram type
+	 * @param width         target width
+	 * @param height        target height
+	 * @param alignLabels   align labels in rectangular and circular phylograms
+	 * @param justifyLabels in rectangular, triangular and circular diagrams, let all leaf labels end at the same
+	 *                      distance from the root, so that their ragged side faces the tree
+	 * @return groups and layout consumer
+	 */
+	public static Result apply(PhyloTree tree, int nTaxa, Function<Integer, StringProperty> taxonLabelMap, TreeDiagramType diagram, Averaging averaging,
+							   LayoutRootedPhylogeny.Scaling cladogramScaling, double width, double height, boolean alignLabels, boolean justifyLabels, Map<Node, LabeledNodeShape> nodeShapeMap,
+							   Map<Edge, LabeledEdgeShape> edgeShapeMap, boolean optimizeReticulationEdges, boolean reticulateEdgesAreSpecial, boolean useReticulateEdgeMultiplicities) {
 		if (tree.getNumberOfNodes() == 0)
 			return new Result();
 
@@ -78,6 +98,10 @@ public class ComputeTreeLayout {
 
 		if (alignLabels && diagram != TreeDiagramType.RectangularPhylogram && diagram != TreeDiagramType.CircularPhylogram)
 			alignLabels = false; // can't or don't need to, align labels in all other cases
+		if (diagram == TreeDiagramType.RadialPhylogram || diagram == TreeDiagramType.RadialCladogram)
+			justifyLabels = false; // radial labels are placed around the tree, there is no common side to justify to
+		if (justifyLabels)
+			alignLabels = true; // justified labels are connected to their nodes
 
 		//parentPlacement = ParentPlacement.LeafAverage;
 
@@ -211,13 +235,13 @@ public class ComputeTreeLayout {
 
 		switch (diagram) {
 			case CircularPhylogram, CircularCladogram ->
-					LayoutLabelsCircular.apply(tree, nodeShapeMap, nodeAngleMap, labelGap, labelConnectorGroup);
+					LayoutLabelsCircular.apply(tree, nodeShapeMap, nodeAngleMap, labelGap, labelConnectorGroup, justifyLabels);
 			case RadialPhylogram, RadialCladogram -> {
 				var layouter = new SetupRadialLabelLayout(tree, nodeShapeMap, nodeAngleMap, labelGap);
 				layoutLabelsRadialPhylogram = layouter;
 				RunAfterAWhile.applyInFXThread(layouter, () -> layouter.accept(LayoutOrientation.Rotate0Deg));
 			}
-			default -> LayoutLabelsRectangular.apply(tree, nodeShapeMap, labelGap, labelConnectorGroup);
+			default -> LayoutLabelsRectangular.apply(tree, nodeShapeMap, labelGap, labelConnectorGroup, justifyLabels);
 		}
 		return new Result(labelConnectorGroup, edgeGroup, nodeGroup, otherLabelsGroup, taxonLabelsGroup, layoutLabelsRadialPhylogram, unitLengthX);
 	}
