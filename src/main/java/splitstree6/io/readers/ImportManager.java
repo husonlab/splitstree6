@@ -209,7 +209,7 @@ public class ImportManager {
 		}
 		var list = new ArrayList<>(filters);
 		list.sort(Comparator.comparing(FileChooser.ExtensionFilter::getDescription));
-		list.add(0, new FileChooser.ExtensionFilter("Text (*.txt, *.txt.gz)", "*.txt,*.txt.gz"));
+		list.add(0, new FileChooser.ExtensionFilter("Text (*.txt, *.txt.gz)", "*.txt", "*.txt.gz"));
 		list.add(0, new FileChooser.ExtensionFilter("All (*.*)", "*.*"));
 		return list;
 	}

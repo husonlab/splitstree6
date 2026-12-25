@@ -313,6 +313,8 @@ public class MainWindowPresenter {
 			var fileChooser = new FileChooser();
 			fileChooser.setTitle("Open input file");
 			fileChooser.getExtensionFilters().addAll(ImportManager.getInstance().getExtensionFilters());
+			// "All" stays first and so stays the default; the SplitsTree6 filter comes right after it
+			fileChooser.getExtensionFilters().add(Math.min(1, fileChooser.getExtensionFilters().size()), new FileChooser.ExtensionFilter("SplitsTree6 Files (*.stree6)", "*.stree6"));
 			var selectedFile = FileChooserManager.showOpenDialog(stage, fileChooser, "InputDir");
 			if (selectedFile != null) {
 				if (!loadingFile.get()) {
