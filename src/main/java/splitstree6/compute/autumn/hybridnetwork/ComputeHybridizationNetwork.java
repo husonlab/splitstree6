@@ -19,7 +19,6 @@
 package splitstree6.compute.autumn.hybridnetwork;
 
 
-import splitstree6.utils.Warnings;
 import jloda.graph.Graph;
 import jloda.phylo.PhyloTree;
 import jloda.util.*;
@@ -29,6 +28,7 @@ import splitstree6.compute.autumn.*;
 import splitstree6.compute.autumn.hybridnumber.ComputeHybridNumber;
 import splitstree6.data.TaxaBlock;
 import splitstree6.utils.ProgressMover;
+import splitstree6.utils.Warnings;
 
 import java.io.IOException;
 import java.util.*;
@@ -41,7 +41,7 @@ import java.util.stream.Collectors;
 public class ComputeHybridizationNetwork {
 	private final static int LARGE = 10000;
 	public static final boolean checking = false;
-	public static boolean REPORT_TANGLE = false; // report the ambiguity module AM(h|k) of every subproblem on three or four taxa
+	public static boolean REPORT_TANGLE = false; // report the tangle of every subproblem on three or four taxa
 	public boolean verbose = false;
 
 	private int numberOfLookups = 0;

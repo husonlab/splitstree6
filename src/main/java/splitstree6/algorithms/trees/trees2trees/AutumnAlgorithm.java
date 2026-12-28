@@ -25,6 +25,7 @@ import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleIntegerProperty;
 import jloda.phylo.PhyloTree;
 import jloda.util.BitSetUtils;
+import jloda.util.CollectionUtils;
 import jloda.util.Single;
 import jloda.util.progress.ProgressListener;
 import splitstree6.compute.autumn.hybridnetwork.ComputeHybridizationNetwork;
@@ -32,6 +33,7 @@ import splitstree6.compute.autumn.hybridnumber.RerootByHybridNumber;
 import splitstree6.compute.phylofusion.NetworkUtils;
 import splitstree6.data.TaxaBlock;
 import splitstree6.data.TreesBlock;
+import splitstree6.main.SplitsTree6;
 import splitstree6.utils.TreesUtils;
 import splitstree6.utils.Warnings;
 
@@ -53,8 +55,12 @@ public class AutumnAlgorithm extends Trees2Trees {
 
 	@Override
 	public List<String> listOptions() {
-		return List.of(optionFirstTree.getName(), optionSecondTree.getName(), optionOnlyOneNetwork.getName(),
-				optionRerootToMinimize.getName(), optionTreeChildOnly.getName(), optionCollapseTangles.getName());
+		var list = List.of(optionFirstTree.getName(), optionSecondTree.getName(), optionOnlyOneNetwork.getName(),
+				optionRerootToMinimize.getName(), optionTreeChildOnly.getName());
+		if (SplitsTree6.isAllowExperimental()) {
+			list = CollectionUtils.concatenate(list, List.of(optionCollapseTangles.getName()));
+		}
+		return list;
 	}
 
 	@Override
